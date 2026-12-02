@@ -26,4 +26,15 @@ class User extends Authenticatable
     protected $hidden = [
         'password', 'remember_token',
     ];
+
+    /**
+     * Nº USP do usuário (no ccg a chave primária "id" é o codpes).
+     * Usado pelo laravel-usp-theme, que lê Auth::user()->codpes.
+     *
+     * @return int
+     */
+    public function getCodpesAttribute()
+    {
+        return (int) $this->id;
+    }
 }
