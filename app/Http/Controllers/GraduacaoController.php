@@ -82,6 +82,13 @@ class GraduacaoController extends Controller
             $request->session()->flash('alert-danger', $msg);
             return redirect('/busca');
         }
+        # Verifica se o vínculo do aluno com curso/habilitação está consolidado no replicado
+        # (Graduacao::curso retorna false quando o aluno está em LOCALIZAPESSOA mas não em VINCULOPESSOAUSP)
+        if (Graduacao::curso($aluno, config('ccg.codUnd')) === false) {
+            $msg = "Não foi possível obter o curso/habilitação do nº USP $aluno no replicado. Tente novamente mais tarde.";
+            $request->session()->flash('alert-danger', $msg);
+            return redirect('/busca');
+        }
         # Obtém os dados acadêmicos
         $dadosAcademicos = Aluno::getDadosAcademicos($request, $aluno);
         # Obtém o currículo do aluno

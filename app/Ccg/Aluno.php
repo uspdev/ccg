@@ -58,15 +58,18 @@ class Aluno
         $codpes = ($codpes === null) ? $request->codpes : $codpes;
         // É aluno de graduação ATIVO da unidade? 
         if (Graduacao::verifica($codpes, config('ccg.codUnd'))) {
+            // Graduacao::curso retorna false quando o vínculo não está consolidado no replicado
+            $curso = Graduacao::curso($codpes, config('ccg.codUnd')) ?: [];
+            $programa = Graduacao::programa($codpes) ?: [];
             $dadosAcademicos = (object) array(
-                'codpes'    => Graduacao::curso($codpes, config('ccg.codUnd'))['codpes'],
-                'nompes'    => Graduacao::curso($codpes, config('ccg.codUnd'))['nompes'],
-                'codcur'    => Graduacao::curso($codpes, config('ccg.codUnd'))['codcur'],
-                'nomcur'    => Graduacao::curso($codpes, config('ccg.codUnd'))['nomcur'],
-                'codhab'    => Graduacao::curso($codpes, config('ccg.codUnd'))['codhab'],
-                'nomhab'    => Graduacao::curso($codpes, config('ccg.codUnd'))['nomhab'],
-                'dtainivin' => Graduacao::curso($codpes, config('ccg.codUnd'))['dtainivin'],
-                'codpgm'    => Graduacao::programa($codpes)['codpgm'],
+                'codpes'    => $curso['codpes'] ?? null,
+                'nompes'    => $curso['nompes'] ?? null,
+                'codcur'    => $curso['codcur'] ?? null,
+                'nomcur'    => $curso['nomcur'] ?? null,
+                'codhab'    => $curso['codhab'] ?? null,
+                'nomhab'    => $curso['nomhab'] ?? null,
+                'dtainivin' => $curso['dtainivin'] ?? null,
+                'codpgm'    => $programa['codpgm'] ?? null,
             );
         } else {
             $msg = "O nº USP $codpes não pertence a um aluno ativo de Graduação nesta unidade.";
@@ -606,6 +609,10 @@ class Aluno
         $alunosUnidade = Graduacao::ativos(config('ccg.codUnd'));
         foreach ($alunosUnidade as $alunoUnidade) {
             $dadosAluno = Graduacao::curso($alunoUnidade['codpes'], config('ccg.codUnd'));
+            // Ignora alunos cujo vínculo ainda não foi consolidado no replicado (curso retorna false)
+            if ($dadosAluno === false) {
+                continue;
+            }
             if ( ($dadosAluno['codcurgrd'] == $curriculo['codcur']) and 
                 ($dadosAluno['codhab'] == $curriculo['codhab']) and 
                 (substr($dadosAluno['dtainivin'], 0, 4) == substr($curriculo['dtainicrl'], 0, 4))
