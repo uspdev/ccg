@@ -71,23 +71,5 @@
 @stop
 
 @section('js')
-    
-    <script type="text/javascript">
-        $(function () {
-            //Initialize Select2 Elements
-            $('.select2').select2({
-                theme:          'bootstrap4',
-                placeholder:    "Selecione",
-                allowClear:     true
-            });
-            
-            //Datepicker
-            $('.ccg-datepicker').datepicker({
-                format:         "dd/mm/yyyy",
-                viewMode:       "years", 
-                minViewMode:    "years",
-                autoclose:      true
-            });
-    </script>
-
+    @include('partials.js-padrao')
 @stop
