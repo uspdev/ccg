@@ -1,4 +1,4 @@
-@extends ('adminlte::page')
+@extends('layouts.app')
 
 @section('title', config('app.name') . ' - Contagem de Créditos da Graduação')
 

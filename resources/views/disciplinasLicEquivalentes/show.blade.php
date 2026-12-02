@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+@extends('layouts.app')
 
 @section('title', config('app.name') . ' - Currículo ' . $curriculo['id'] . 
     ' - Disciplinas Licenciaturas Equivalentes - ' . $disciplinasLicenciatura['coddis'])
@@ -11,8 +11,8 @@
 
     @include('flash')
 
-    <div class="box box-primary">
-        <div class="box-body">
+    <div class="card mb-3">
+        <div class="card-body">
             <table class="table">
                 <tr>
                     <th>Curso</th>
@@ -28,7 +28,7 @@
                     <td>{{ Carbon\Carbon::parse($curriculo['dtainicrl'])->format('Y') }}</td>
                 </tr>  
             </table>
-            <table class="table table-bordered table-striped table-hover datatable">
+            <table class="table table-bordered table-striped table-hover ccg-datatable">
                 <thead>           
                     <tr>
                         <th>
@@ -38,7 +38,7 @@
                             &nbsp;&nbsp;&nbsp;&nbsp;
                             <button type="button" class="btn btn-success btn-sm" title="Adicionar Disciplina Licenciatura Equivalente" 
                                 onclick="location.href='/disciplinasLicEquivalentes/create/{{ $disciplinasLicenciatura->id }}';">
-                                <span class="glyphicon glyphicon-plus"></span>&nbsp;&nbsp;&nbsp;Adicionar Disciplina Licenciatura Equivalente
+                                <span class="fas fa-plus"></span>&nbsp;&nbsp;&nbsp;Adicionar Disciplina Licenciatura Equivalente
                             </button>                                                          
                         </th>
                         <th>&nbsp;</th>
@@ -63,12 +63,12 @@
                                 <form role="form" method="POST" action="/disciplinasLicEquivalentes/{{ $disciplinasLicenciaturasEquivalente->id }}">
                                     {{ csrf_field() }}
                                     {{ method_field('delete') }}                                  
-                                    <button type="button" class="btn btn-primary btn-xs" title="Editar" 
+                                    <button type="button" class="btn btn-primary btn-sm" title="Editar" 
                                         onclick="location.href='/disciplinasLicEquivalentes/{{ $disciplinasLicenciaturasEquivalente->id }}/edit';">
-                                        <span class="glyphicon glyphicon-pencil"></span>
+                                        <span class="fas fa-pencil-alt"></span>
                                     </button> 
-                                    <button type="submit" class="btn btn-danger btn-xs" title="Apagar disciplina">
-                                        <span class="glyphicon glyphicon-trash"></span>
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Apagar disciplina">
+                                        <span class="fas fa-trash"></span>
                                     </button> 
                                 </form>
                             </td>
@@ -77,10 +77,10 @@
                 </tbody>                          
             </table>               
         </div>
-        <div class="box-footer">
+        <div class="card-footer">
             <button type="button" class="btn btn-info btn-sm" 
                 onclick='location.href="/curriculos/{{ $curriculo->id }}";' title="Ver Currículo">
-                <span class="glyphicon glyphicon-eye-open"></span>&nbsp;&nbsp;&nbsp;Ver Currículo
+                <span class="fas fa-eye"></span>&nbsp;&nbsp;&nbsp;Ver Currículo
             </button>                 
         </div>   
     </div>
@@ -93,12 +93,13 @@
         $(function () {
             //Initialize Select2 Elements
             $('.select2').select2({
+                theme:          'bootstrap4',
                 placeholder:    "Selecione",
                 allowClear:     true
             });
             
             //Datepicker
-            $('.datepicker').datepicker({
+            $('.ccg-datepicker').datepicker({
                 format:         "dd/mm/yyyy",
                 viewMode:       "years", 
                 minViewMode:    "years",
@@ -106,7 +107,7 @@
             });
 
             // DataTables
-            $('.datatable').DataTable({
+            $('.ccg-datatable').DataTable({
                 language    	: {
                     url     : '//cdn.datatables.net/plug-ins/1.10.19/i18n/Portuguese-Brasil.json'
                 },  

@@ -12,7 +12,7 @@ yarn-error.log
 .env
 *~
 *.swp
-public/vendor/adminlte
+public/vendor/laravel-usp-theme
 composer.lock
 /teste
 .vsls.json

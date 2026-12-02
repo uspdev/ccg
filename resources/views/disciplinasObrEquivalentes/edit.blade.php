@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+@extends('layouts.app')
 
 @section('title', config('app.name') . ' - Currículo ' . $curriculo['id'] . 
     ' - Disciplinas Obrigatórias Equivalentes - ' . $disciplinaObrigatoria[0]['coddis'])
@@ -11,12 +11,12 @@
 
     @include('flash')
 
-    <div class="box box-primary">
+    <div class="card mb-3">
         <form role="form" method="POST" action="/disciplinasObrEquivalentes/{{ $disciplinaObrigatoriaEquivalente[0]['id'] }}">
                         
             {{ csrf_field() }}   
 
-            <div class="box-body">
+            <div class="card-body">
                 <table class="table">
                     <tr>
                         <th>Curso</th>
@@ -33,7 +33,7 @@
                     </tr>  
                 </table>
              
-                <table class="table table-bordered table-striped table-hover datatable">
+                <table class="table table-bordered table-striped table-hover ccg-datatable">
                     <thead>           
                         <tr>
                             <th>
@@ -58,11 +58,11 @@
                     </tbody>                          
                 </table>               
             </div>
-            <div class="box-footer">
+            <div class="card-footer">
                 <button type="submit" class="btn btn-primary btn-sm">Salvar</button>
                 <button type="button" class="btn btn-info btn-sm" 
                     onclick='location.href="/curriculos/{{ $curriculo->id }}";' title="Ver Currículo">
-                    <span class="glyphicon glyphicon-eye-open"></span>&nbsp;&nbsp;&nbsp;Ver Currículo
+                    <span class="fas fa-eye"></span>&nbsp;&nbsp;&nbsp;Ver Currículo
                 </button>                 
             </div>   
         </form>
@@ -76,12 +76,13 @@
         $(function () {
             //Initialize Select2 Elements
             $('.select2').select2({
+                theme:          'bootstrap4',
                 placeholder:    "Selecione",
                 allowClear:     true
             });
             
             //Datepicker
-            $('.datepicker').datepicker({
+            $('.ccg-datepicker').datepicker({
                 format:         "dd/mm/yyyy",
                 viewMode:       "years", 
                 minViewMode:    "years",

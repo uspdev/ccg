@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+@extends('layouts.app')
 
 @section('title', config('app.name') . ' - Currículo ' . $curriculo['id'] . ' - Disciplinas Obrigatórias')
 
@@ -10,12 +10,12 @@
 
     @include('flash')
 
-    <div class="box box-primary">
+    <div class="card mb-3">
         <form role="form" method="POST" action="/disciplinasObrigatorias/create/{{ $curriculo['id'] }}">
                         
             {{ csrf_field() }}   
 
-            <div class="box-body">
+            <div class="card-body">
                 <table class="table">
                     <tr>
                         <th>Curso</th>
@@ -40,7 +40,7 @@
                     </tr>  
                 </table>
              
-                <table class="table table-bordered table-striped table-hover datatable">
+                <table class="table table-bordered table-striped table-hover ccg-datatable">
                     <thead>
                         <tr>
                             <th><label>Diciplinas Obrigatórias</label></th>
@@ -59,15 +59,15 @@
                                 <td>                           
                                     {{-- Se existe disciplina equivalente cadastrada, mostra as equivalentes --}}
                                     @if (App\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->get()->count() > 0)
-                                        <button type="button" class="btn btn-info btn-xs" title="Disciplinas Obrigatórias Equivalentes" 
+                                        <button type="button" class="btn btn-info btn-sm" title="Disciplinas Obrigatórias Equivalentes" 
                                             onclick="location.href='/disciplinasObrEquivalentes/{{ $disciplinasObrigatoria->id }}';">
-                                            <span class="glyphicon glyphicon-eye-open"></span>
+                                            <span class="fas fa-eye"></span>
                                         </button>
                                     @endif  
-                                        <button style="float: left; margin-right: 3px; margin-top: 1px;" type="button" class="btn btn-success btn-xs" 
+                                        <button style="float: left; margin-right: 3px; margin-top: 1px;" type="button" class="btn btn-success btn-sm" 
                                             title="Adicionar Disciplinas Obrigatórias Equivalentes" 
                                             onclick="location.href='/disciplinasObrEquivalentes/create/{{ $disciplinasObrigatoria->id }}';">
-                                            <span class="glyphicon glyphicon-plus"></span>
+                                            <span class="fas fa-plus"></span>
                                         </button>                                                                 
                                 </td>
                             </tr>
@@ -95,15 +95,15 @@
                     </tfoot>                            
                 </table>               
             </div>
-            <div class="box-footer">
+            <div class="card-footer">
                 <button type="submit" class="btn btn-primary btn-sm">Salvar</button>
                 <button type="button" class="btn btn-info btn-sm" 
                     onclick='location.href="/curriculos/{{ $curriculo->id }}";' title="Ver Currículo">
-                    <span class="glyphicon glyphicon-eye-open"></span>&nbsp;&nbsp;&nbsp;Ver Currículo
+                    <span class="fas fa-eye"></span>&nbsp;&nbsp;&nbsp;Ver Currículo
                 </button>
                 <button type="button" class="btn btn-primary btn-sm" title="Editar" 
                     onclick="location.href='/curriculos/{{ $curriculo['id'] }}/edit';">
-                    <span class="glyphicon glyphicon-pencil"></span>&nbsp;&nbsp;&nbsp;Editar Currículo
+                    <span class="fas fa-pencil-alt"></span>&nbsp;&nbsp;&nbsp;Editar Currículo
                 </button>                   
             </div>   
         </form>
@@ -117,12 +117,13 @@
         $(function () {
             //Initialize Select2 Elements
             $('.select2').select2({
+                theme:          'bootstrap4',
                 placeholder:    "Selecione",
                 allowClear:     true
             });
             
             //Datepicker
-            $('.datepicker').datepicker({
+            $('.ccg-datepicker').datepicker({
                 format:         "dd/mm/yyyy",
                 viewMode:       "years", 
                 minViewMode:    "years",
@@ -130,7 +131,7 @@
             });
 
             // DataTables
-            $('.datatable').DataTable({
+            $('.ccg-datatable').DataTable({
                 language    	: {
                     url     : '//cdn.datatables.net/plug-ins/1.10.19/i18n/Portuguese-Brasil.json'
                 },  

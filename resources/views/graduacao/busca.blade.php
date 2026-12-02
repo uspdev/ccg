@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+@extends('layouts.app')
 
 @section('title', config('app.name') . ' - Buscar aluno')
 
@@ -12,10 +12,10 @@
 
 	@include('flash')
 
-    <div class="box box-primary">
+    <div class="card mb-3">
         <form id="busca" role="form" method="post" action"/buscaReplicado">
             {{ csrf_field() }} 
-            <div class="box-body">
+            <div class="card-body">
                 <div class="form-group">
                     <label for="codpes">Nº USP</label>
                     <input type="text" class="form-control" id="codpes" name="codpes" placeholder="Nº USP" pattern="\d+" required>
@@ -26,7 +26,7 @@
                     <table class="table table-striped table-hover"><tbody id="alunos"></tbody></table>
                 </div>
             </div>
-            <div class="box-footer">
+            <div class="card-footer">
                 <button type="button" class="btn btn-primary" onclick="document.getElementById('busca').submit();">Buscar</button>
             </div>
         </form>
@@ -34,27 +34,27 @@
 
     @if (isset($dadosAcademicos))
 
-    <div class="nav-tabs-custom">
+    <div class="mb-3">
         <ul class="nav nav-tabs">
-            <li class="active"><a href="#tab_1" data-toggle="tab">Aluno</a></li>
-            <li><a href="#tab_2" data-toggle="tab">Créditos</a></li>
-            <li><a href="#tab_3" data-toggle="tab">Faltam</a></li>
-			<li><a href="#tab_4" data-toggle="tab">Eletivas disponíveis</a></li>
-			<li><a href="#tab_5" data-toggle="tab"><span class="fa fa-fw fa-file-pdf-o"></span>PDF</a></li>
+            <li class="nav-item"><a class="nav-link active" href="#tab_1" data-toggle="tab">Aluno</a></li>
+            <li class="nav-item"><a class="nav-link" href="#tab_2" data-toggle="tab">Créditos</a></li>
+            <li class="nav-item"><a class="nav-link" href="#tab_3" data-toggle="tab">Faltam</a></li>
+			<li class="nav-item"><a class="nav-link" href="#tab_4" data-toggle="tab">Eletivas disponíveis</a></li>
+			<li class="nav-item"><a class="nav-link" href="#tab_5" data-toggle="tab"><span class="far fa-fw fa-file-pdf"></span>PDF</a></li>
         </ul>
-        <div class="tab-content">
+        <div class="tab-content border border-top-0 p-3">
             <div class="tab-pane active" id="tab_1">
-          		<div class="box-primary">
-            		<div class="box-header">
+          		<div class="mb-3">
+            		<div class="card-header">
 						
 						@if( config('ccg.wsFoto') === true  )
-                        <img style="margin-left: 0px; margin-bottom: 10px;" class="profile-user-img img-responsive img-circle" 
+                        <img style="width: 100px; margin-bottom: 10px;" class="img-thumbnail rounded-circle" 
                             src="data: image/jpeg; base64, {{ Uspdev\Wsfoto::obter($dadosAcademicos->codpes) }}" alt="{{ $dadosAcademicos->nompes }}" />
               			@endif
               			
-              			<h3 class="box-title">{{ $dadosAcademicos->codpes }} - {{ $dadosAcademicos->nompes }}</h3>
+              			<h3 class="card-title">{{ $dadosAcademicos->codpes }} - {{ $dadosAcademicos->nompes }}</h3>
             		</div>
-            		<div class="box-body table-responsive no-padding">
+            		<div class="card-body table-responsive p-0">
               			<table class="table table-hover" style="width: 50%;">
                 			<tr>
                   				<th>Curso</th>
@@ -120,11 +120,11 @@
             </div>
               
             <div class="tab-pane" id="tab_2">
-          		<div class="box-primary">
-            		<div class="box-header">
-              			<h3 class="box-title">{{ $dadosAcademicos->codpes }} - {{ $dadosAcademicos->nompes }}</h3> 
+          		<div class="mb-3">
+            		<div class="card-header">
+              			<h3 class="card-title">{{ $dadosAcademicos->codpes }} - {{ $dadosAcademicos->nompes }}</h3> 
             		</div>
-            		<div class="box-body table-responsive">
+            		<div class="card-body table-responsive">
 						<h4>Disciplinas Concluídas</h4> 
 						<table style="width: 100%;" class="table table-bordered table-striped table-hover" id="disciplinasObrigatorias">
 							<thead>
@@ -317,13 +317,13 @@
             </div>
               
 			<div class="tab-pane" id="tab_3">
-          		<div class="box-primary">
-            		<div class="box-header">
-						<h3 class="box-title">{{ $dadosAcademicos->codpes }} - {{ $dadosAcademicos->nompes }}</h3>
+          		<div class="mb-3">
+            		<div class="card-header">
+						<h3 class="card-title">{{ $dadosAcademicos->codpes }} - {{ $dadosAcademicos->nompes }}</h3>
             		</div>
-            		<div class="box-body table-responsive">
+            		<div class="card-body table-responsive">
 						<h4>Disciplinas que Faltam</h4>
-						<table style="width: 100%;" class="table table-bordered table-striped table-hover datatable">
+						<table style="width: 100%;" class="table table-bordered table-striped table-hover ccg-datatable">
 							<thead>
 								<tr>
 									<th><label>Disciplinas Obrigatórias a concluir</label></th>
@@ -342,7 +342,7 @@
 							</tbody>
 						</table>
 						<br />
-						<table style="width: 100%;" class="table table-bordered table-striped table-hover datatable">
+						<table style="width: 100%;" class="table table-bordered table-striped table-hover ccg-datatable">
 							<thead>
 								<tr>
 									<th><label>Disciplinas Licenciaturas a concluir</label></th>
@@ -365,13 +365,13 @@
             </div>
 
 			<div class="tab-pane" id="tab_4">
-          		<div class="box-primary">
-            		<div class="box-header">
-						<h3 class="box-title">{{ $dadosAcademicos->codpes }} - {{ $dadosAcademicos->nompes }}</h3>
+          		<div class="mb-3">
+            		<div class="card-header">
+						<h3 class="card-title">{{ $dadosAcademicos->codpes }} - {{ $dadosAcademicos->nompes }}</h3>
             		</div>
-            		<div class="box-body table-responsive">
+            		<div class="card-body table-responsive">
 						<h4>Disciplinas Optativas Eletivas disponíveis</h4>
-						<table style="width: 100%;" class="table table-bordered table-striped table-hover datatable">
+						<table style="width: 100%;" class="table table-bordered table-striped table-hover ccg-datatable">
 							<thead>                   
 								<tr>
 									<th>Disciplinas</th>
@@ -394,11 +394,11 @@
             </div>
 
 			<div class="tab-pane" id="tab_5">
-          		<div class="box-primary">
-            		<div class="box-header">
-						<h3 class="box-title">{{ $dadosAcademicos->codpes }} - {{ $dadosAcademicos->nompes }}</h3>
+          		<div class="mb-3">
+            		<div class="card-header">
+						<h3 class="card-title">{{ $dadosAcademicos->codpes }} - {{ $dadosAcademicos->nompes }}</h3>
             		</div>
-            		<div class="box-body table-responsive">
+            		<div class="card-body table-responsive">
 						<form id="observacoes" role="form" method="POST" action="/creditos/{{ $dadosAcademicos->codpes }}">
 							{{ csrf_field() }}
 							<div class="form-group">
@@ -422,7 +422,7 @@
 								<input type="hidden" class="form-control" id="codpes" name="codpes" value="{{ $dadosAcademicos->codpes }}">
 							</div>
 							<button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('observacoes').submit();">
-								Gerar PDF <span class="fa fa-fw fa-file-pdf-o"></span></button>
+								Gerar PDF <span class="far fa-fw fa-file-pdf"></span></button>
 						</form>
             		</div>					
           		</div>
@@ -441,12 +441,13 @@
         $(document).ready(function() {      
             //Initialize Select2 Elements
             $('.select2').select2({
+                theme:          'bootstrap4',
                 placeholder:    "Selecione",
                 allowClear:     true
             });
             
             //Datepicker
-            $('.datepicker').datepicker({
+            $('.ccg-datepicker').datepicker({
                 format:         "dd/mm/yyyy",
                 viewMode:       "years", 
                 minViewMode:    "years",
@@ -454,7 +455,7 @@
             });
 
             // DataTables
-            $('.datatable').DataTable({
+            $('.ccg-datatable').DataTable({
                 language    	: {
                     url     : '//cdn.datatables.net/plug-ins/1.10.19/i18n/Portuguese-Brasil.json'
                 },  

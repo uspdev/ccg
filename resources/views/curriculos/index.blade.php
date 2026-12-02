@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+@extends('layouts.app')
 
 @section('title', config('app.name') . ' - Currículos')
 
@@ -10,20 +10,20 @@
 
     @include('flash')
 
-    <div class="box box-primary">
-        <div class="box-body">
-            <table class="table table-bordered table-striped table-hover datatable">
+    <div class="card mb-3">
+        <div class="card-body">
+            <table class="table table-bordered table-striped table-hover ccg-datatable">
                 <thead>
                     <tr>
                         <th colspan="4">
                             <button type="button" class="btn btn-success btn-sm" title="Adicionar Currículo" onclick="location.href='curriculos/create';">
-                                <span class="glyphicon glyphicon-plus"></span>&nbsp;&nbsp;&nbsp;Adicionar Currículo
+                                <span class="fas fa-plus"></span>&nbsp;&nbsp;&nbsp;Adicionar Currículo
                             </button>                             
                         </th>
                     </tr>  
                     <tr>
                         <th colspan="4">
-                            Listando Currículos &nbsp;&nbsp;&nbsp;<span class="badge bg-yellow">{{ substr($ano, 0, 4) }}</span>&nbsp;&nbsp;
+                            Listando Currículos &nbsp;&nbsp;&nbsp;<span class="badge badge-warning">{{ substr($ano, 0, 4) }}</span>&nbsp;&nbsp;
                             @foreach ($anos as $a)
                                 @if (substr($ano, 0, 4) != substr($a->dtainicrl, 0, 4))
                                     | <a href="/curriculos?ano={{ substr($a->dtainicrl, 0, 4) }}" 
@@ -61,24 +61,24 @@
                                 {{ csrf_field() }}
                                 {{ method_field('delete') }}                            
                             @endif                                
-                                <button type="button" class="btn btn-info btn-xs" 
+                                <button type="button" class="btn btn-info btn-sm" 
                                     onclick='location.href="curriculos/{{ $curriculo->id }}";' title="Ver Currículo">
-                                    <span class="glyphicon glyphicon-eye-open"></span>
+                                    <span class="fas fa-eye"></span>
                                 </button>
-                                <button type="button" class="btn btn-warning btn-xs" 
+                                <button type="button" class="btn btn-warning btn-sm" 
                                     onclick='window.open("curriculos/{{ $curriculo->id }}/print");' title="Versão de impressão do Currículo">
-                                    <span class="glyphicon glyphicon-print"></span>
+                                    <span class="fas fa-print"></span>
                                 </button>                                
-                                <button type="button" class="btn btn-primary btn-xs" 
+                                <button type="button" class="btn btn-primary btn-sm" 
                                     onclick='location.href="curriculos/{{ $curriculo->id }}/edit";' title="Editar Currículo">
-                                    <span class="glyphicon glyphicon-pencil"></span>
+                                    <span class="fas fa-pencil-alt"></span>
                                 </button>     
-                                <button type="button" class="btn btn-primary btn-xs" 
+                                <button type="button" class="btn btn-primary btn-sm" 
                                     onclick='location.href="curriculos/{{ $curriculo->id }}/copy";' title="Copiar Currículo">
-                                    <span class="glyphicon glyphicon-duplicate"></span>
+                                    <span class="fas fa-copy"></span>
                                 </button>                                                        
-                                <button type="button" class="btn btn-success btn-xs" title="Analisar Currículo">
-                                    <span class="glyphicon glyphicon-ok"></span>
+                                <button type="button" class="btn btn-success btn-sm" title="Analisar Currículo">
+                                    <span class="fas fa-check"></span>
                                 </button>
                             {{-- Se não existe disciplina cadastrada, pode apagar --}}
                             @if (
@@ -86,32 +86,31 @@
                                 (App\DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->get()->count() == 0) and  
                                 (App\DisciplinasLicenciatura::where('id_crl', $curriculo->id)->get()->count() == 0)                                 
                             )                             
-                                <button type="button" class="btn btn-info btn-xs" 
+                                <button type="button" class="btn btn-info btn-sm" 
                                     onclick='location.href="curriculos/{{ $curriculo->id }}/alunos";' title="Listar Alunos">
-                                    <span class="glyphicon glyphicon-user"></span>
+                                    <span class="fas fa-user"></span>
                                 </button>                                
-                                <button type="submit" class="btn btn-danger btn-xs" title="Apagar Currículo">
-                                    <span class="glyphicon glyphicon-trash"></span>
+                                <button type="submit" class="btn btn-danger btn-sm" title="Apagar Currículo">
+                                    <span class="fas fa-trash"></span>
                                 </button>
                                 </form>                                 
                             {{-- Se não, exibe modal avisando --}}
                             @else
-                                <button type="button" class="btn btn-info btn-xs" 
+                                <button type="button" class="btn btn-info btn-sm" 
                                     onclick='location.href="curriculos/{{ $curriculo->id }}/alunos";' title="Listar Alunos">
-                                    <span class="glyphicon glyphicon-user"></span>
+                                    <span class="fas fa-user"></span>
                                 </button>                             
-                                <button type="button" class="btn btn-danger btn-xs" title="Apagar Currículo" 
+                                <button type="button" class="btn btn-danger btn-sm" title="Apagar Currículo" 
                                     data-toggle="modal" data-target="#diciplinas{{ $curriculo->id }}">
-                                    <span class="glyphicon glyphicon-trash"></span>
+                                    <span class="fas fa-trash"></span>
                                 </button> 
                                 {{-- Modais com as disciplinas do currículo --}}
-                                <div class="modal modal-danger fade" id="diciplinas{{ $curriculo->id }}">
+                                <div class="modal fade" id="diciplinas{{ $curriculo->id }}">
                                     <div class="modal-dialog">
                                         <div class="modal-content">
-                                            <div class="modal-header">
-                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                <span aria-hidden="true">&times;</span></button>
+                                            <div class="modal-header bg-danger text-white">
                                                 <h4 class="modal-title">Este currículo possui Disciplinas cadastradas!</h4>
+                                                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                                             </div>
                                             <div class="modal-body">
                                                 <p>
@@ -143,8 +142,8 @@
                                                 {{ csrf_field() }}
                                                 {{ method_field('delete') }} 
                                             <div class="modal-footer">
-                                                <button type="button" class="btn btn-outline pull-left" data-dismiss="modal">Cancelar</button>
-                                                <button type="submit" class="btn btn-outline">Apagar</button>
+                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                                                <button type="submit" class="btn btn-danger">Apagar</button>
                                             </div>
                                             </form>
                                         </div>
@@ -169,12 +168,13 @@
         $(function () {
             //Initialize Select2 Elements
             $('.select2').select2({
+                theme:          'bootstrap4',
                 placeholder:    "Selecione",
                 allowClear:     true
             });
             
             //Datepicker
-            $('.datepicker').datepicker({
+            $('.ccg-datepicker').datepicker({
                 format:         "dd/mm/yyyy",
                 viewMode:       "years", 
                 minViewMode:    "years",
@@ -182,7 +182,7 @@
             });
 
             // DataTables
-            $('.datatable').DataTable({
+            $('.ccg-datatable').DataTable({
                 language    	: {
                     url     : '//cdn.datatables.net/plug-ins/1.10.19/i18n/Portuguese-Brasil.json'
                 },  

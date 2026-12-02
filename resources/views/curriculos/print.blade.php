@@ -1,25 +1,25 @@
-@extends('adminlte::page')
+@extends('layouts.app')
 
 @section('title', config('app.name') . ' - Versão impressa do Currículo ' . $curriculo['id'])
 
-@section('content_header')
-
+@section('css')
 <style>
-    .main-header {display: none;}
-    .main-sidebar {display: none;}
-    .content-wrapper {margin-left: 0px;}
+    /* versão de impressão: sem barras do tema */
+    #skin_header, #skin_login_bar, #menu, #skin_footer {display: none;}
 </style>
+@stop
 
+@section('content_header')
 <h1>Currículo {{ $curriculo['id'] }}</h1>
 @stop
 
 @section('content')
-    
-    <div class="nav-tabs-custom">
+
+    <div class="mb-3">
         <div class="tab-content">
             <div class="tab-pane active" id="tab_1">
-                <div class="box-primary">
-                    <div class="box-body table-responsive no-padding">
+                <div class="mb-3">
+                    <div class="card-body table-responsive p-0">
                         <table class="table">
                             <tr>
                                 <th style="width: 30%;">Curso</th>
@@ -55,7 +55,7 @@
                                 <td>{!! nl2br(e($curriculo['txtobs'])) !!}</td>
                             </tr>                             
                         </table>                       
-                        <table class="table table-bordered table-striped table-hover datatable" style="width: 100%;">
+                        <table class="table table-bordered table-striped table-hover ccg-datatable" style="width: 100%;">
                             <thead>
                                 <tr>
                                     <th><label>Diciplinas Obrigatórias</label></th>
@@ -84,7 +84,7 @@
                             </tbody>
                         </table>
                         <br />
-                        <table class="table table-bordered table-striped table-hover datatable" style="width: 100%;">
+                        <table class="table table-bordered table-striped table-hover ccg-datatable" style="width: 100%;">
                             <thead>
                                 <tr>
                                     <th><label>Diciplinas Optativas Eletivas</label></th>
@@ -103,7 +103,7 @@
                             </tbody>
                         </table>  
                         <br />             
-                        <table class="table table-bordered table-striped table-hover datatable" style="width: 100%;">
+                        <table class="table table-bordered table-striped table-hover ccg-datatable" style="width: 100%;">
                             <thead>
                                 <tr>
                                     <th><label>Diciplinas Licenciaturas (Faculdade de Educação)</label></th>

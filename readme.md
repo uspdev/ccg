@@ -54,6 +54,7 @@ Esses dados devem ser comparados com o currículo previamente cadastrado na ferr
 ## Procedimentos de deploy
  
 - Adicionar a biblioteca PHP referente ao sgbd da base replicada
+- Usar o Composer 2 (o Packagist não atende mais o Composer 1)
 
 ```bash
 composer install
@@ -77,8 +78,10 @@ sudo apt-get install libxrender1
     - Credenciais do wsfoto
     - Prefixo dos códigos de disciplinas de graduação oferecidas da unidade
     - Quantidade mínima de caracteres digitados para busca por parte do nome
+    - `APP_URL` com a URL pública do sistema (o laravel-usp-theme usa esse valor na tag `<base href>`; se estiver errado, os links do menu quebram)
+    - `USP_THEME_SKIN` com o skin do laravel-usp-theme (padrão `uspdev`)
 
-As diretivas específicas do sistema `CCG` estão documentadas em `config/ccg.php`
+As diretivas específicas do sistema `CCG` estão documentadas em `config/ccg.php` e as do tema em `config/laravel-usp-theme.php` (menu, login/logout).
 
 - Configurações finais do framework e do sistema:
 
@@ -87,10 +90,10 @@ php artisan key:generate
 php artisan migrate
 ```
 
-- Publicando assets do AdminLTE
+- Os assets do laravel-usp-theme são publicados automaticamente em `public/vendor/laravel-usp-theme` a cada `composer install`/`composer dump-autoload`. Para publicar manualmente:
 
 ```bash
-php artisan vendor:publish --provider="JeroenNoten\LaravelAdminLte\ServiceProvider" --tag=assets --force
+php artisan vendor:publish --provider="Uspdev\UspTheme\ServiceProvider" --tag=assets --force
 ```
 
 - Adicione permissão de escrita na pasta storage
@@ -101,7 +104,7 @@ Caso falte alguma dependência, siga as instruções do `composer`.
 
 github: [uspdev/replicado](https://github.com/uspdev/replicado)
 
-github: [jeroennoten/Laravel-AdminLTE](https://github.com/jeroennoten/Laravel-AdminLTE)
+github: [uspdev/laravel-usp-theme](https://github.com/uspdev/laravel-usp-theme)
 
 github: [uspdev/senhaunica-socialite](https://github.com/uspdev/senhaunica-socialite)
 
