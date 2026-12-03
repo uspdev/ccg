@@ -44,22 +44,30 @@ class Aluno
         return $aluno;
     }
 
-    public static function getDadosAcademicos(Request $request, $codpes)
+    public static function getDadosAcademicos(Request $request, $codpes, $codcur = null, $codhab = null)
     {
         /**
          * Médoto que retorna os dados acadêmicos dos alunos de graduação
          *
+         * Com dupla titulação (mais de uma habilitação ativa), analisa a habilitação pedida em
+         * $codcur/$codhab ou na query string (?codcur=&codhab=); sem pedido, a primeira com
+         * currículo cadastrado no CCG (ou a primeira, se nenhuma tiver).
+         *
          * @param  object  $request
          * @param  int  $codpes
-         * @return object $dadosAcademicos
+         * @return object $dadosAcademicos (inclui 'habilitacoes', todas as habilitações ativas)
          */
         // Verifica se o nº USP vem do formulário de busca ($request)
         // ou de uma chamada do sistema ($codpes)
         $codpes = ($codpes === null) ? $request->codpes : $codpes;
         // É aluno de graduação ATIVO da unidade?
         if (Graduacao::verifica($codpes, config('ccg.codUnd'))) {
-            // obterCursoAtivo retorna vazio quando o vínculo não está consolidado no replicado
-            $curso = Graduacao::obterCursoAtivo($codpes);
+            $habilitacoes = self::listarHabilitacoesAtivas($codpes);
+            $curso = self::escolherHabilitacao(
+                $habilitacoes,
+                $codcur ?? $request->query('codcur'),
+                $codhab ?? $request->query('codhab')
+            );
             $programa = Graduacao::programa($codpes) ?: [];
             $dadosAcademicos = (object) [
                 'codpes' => $curso['codpes'] ?? null,
@@ -70,6 +78,7 @@ class Aluno
                 'nomhab' => $curso['nomhab'] ?? null,
                 'dtainivin' => $curso['dtainivin'] ?? null,
                 'codpgm' => $programa['codpgm'] ?? null,
+                'habilitacoes' => $habilitacoes,
             ];
         } else {
             $msg = "O nº USP $codpes não pertence a um aluno ativo de Graduação nesta unidade.";
@@ -81,6 +90,88 @@ class Aluno
         return $dadosAcademicos;
     }
 
+    /**
+     * Todas as habilitações ativas do aluno na unidade (dupla titulação tem mais de uma).
+     *
+     * O obterCursoAtivo do replicado devolve só uma (a primeira linha da consulta, sem ordem definida);
+     * as demais vêm do listarAtivos, que devolve uma linha por habilitação, filtrado pelo nome e pelo nº USP.
+     * Cada item tem codpes, nompes, codcur, nomcur, codhab, nomhab, dtainivin e
+     * 'curriculo' (true se há currículo cadastrado no CCG para a habilitação e o ano de ingresso).
+     */
+    public static function listarHabilitacoesAtivas($codpes): array
+    {
+        // Consultado várias vezes por requisição: guarda no cache em memória (vale só para a requisição)
+        return cache()->store('array')->rememberForever("ccg.habilitacoes.$codpes", function () use ($codpes) {
+            // obterCursoAtivo retorna vazio quando o vínculo não está consolidado no replicado
+            $curso = Graduacao::obterCursoAtivo($codpes);
+            if (empty($curso)) {
+                return [];
+            }
+            $campos = ['codpes', 'nompes', 'codcur', 'nomcur', 'codhab', 'nomhab', 'dtainivin'];
+            $habilitacoes = [array_intersect_key($curso, array_flip($campos))];
+
+            $ativos = Graduacao::listarAtivos(null, null, $curso['nompes']);
+            foreach (is_array($ativos) ? $ativos : [] as $ativo) {
+                if ($ativo['codpes'] != $codpes) {
+                    continue;
+                }
+                $jaListada = collect($habilitacoes)->contains(
+                    fn ($h) => $h['codcur'] == $ativo['codcur'] && $h['codhab'] == $ativo['codhab']
+                );
+                if (! $jaListada) {
+                    $habilitacoes[] = array_merge(
+                        array_intersect_key($ativo, array_flip($campos)),
+                        ['codpes' => $curso['codpes'], 'nompes' => $curso['nompes']]
+                    );
+                }
+            }
+
+            foreach ($habilitacoes as &$habilitacao) {
+                $habilitacao['curriculo'] = self::curriculoDaHabilitacao($habilitacao) !== null;
+            }
+
+            return $habilitacoes;
+        });
+    }
+
+    /**
+     * Escolhe a habilitação a analisar: a pedida (se estiver ativa); senão a primeira com currículo
+     * cadastrado; senão a primeira.
+     */
+    public static function escolherHabilitacao(array $habilitacoes, $codcur = null, $codhab = null): array
+    {
+        if ($codhab) {
+            foreach ($habilitacoes as $habilitacao) {
+                if ($habilitacao['codhab'] == $codhab && (! $codcur || $habilitacao['codcur'] == $codcur)) {
+                    return $habilitacao;
+                }
+            }
+        }
+
+        return collect($habilitacoes)->firstWhere('curriculo', true) ?? ($habilitacoes[0] ?? []);
+    }
+
+    /**
+     * Currículo cadastrado no CCG para a habilitação (curso, habilitação e ano de ingresso).
+     */
+    public static function curriculoDaHabilitacao($habilitacao): ?Curriculo
+    {
+        return Curriculo::where('codcur', $habilitacao['codcur'])
+            ->where('codhab', $habilitacao['codhab'])
+            ->whereYear('dtainicrl', substr($habilitacao['dtainivin'], 0, 4))
+            ->first();
+    }
+
+    /**
+     * Query string que seleciona a habilitação do currículo (?codcur=&codhab=), para links e redirecionamentos.
+     */
+    public static function queryHabilitacao($id_crl): string
+    {
+        $curriculo = Curriculo::find($id_crl);
+
+        return $curriculo ? '?'.http_build_query(['codcur' => $curriculo->codcur, 'codhab' => $curriculo->codhab]) : '';
+    }
+
     public static function getCurriculo(Request $request, $codpes)
     {
         /**
@@ -90,20 +181,11 @@ class Aluno
          * @param  int  $codpes
          * @return object $dadosAcademicos
          */
-        // Currículo do aluno
-        $curriculo = Curriculo::where('codcur', self::getDadosAcademicos($request, $codpes)->codcur)
-            ->where('codhab', self::getDadosAcademicos($request, $codpes)->codhab)
-            ->whereYear('dtainicrl', substr(self::getDadosAcademicos($request, $codpes)->dtainivin, 0, 4))
-            ->get();
-        // Verifica se o aluno pertence a um currículo cadastrado
-        if ($curriculo->isEmpty()) {
-            $curriculoAluno = [];
-        } else {
-            // Dados do Currículo do Aluno
-            $curriculoAluno = self::dadosCurriculo($curriculo[0]);
-        }
+        // Currículo do aluno (da habilitação escolhida em getDadosAcademicos)
+        $curriculo = self::curriculoDaHabilitacao((array) self::getDadosAcademicos($request, $codpes));
 
-        return $curriculoAluno;
+        // Verifica se o aluno pertence a um currículo cadastrado
+        return $curriculo ? self::dadosCurriculo($curriculo) : [];
     }
 
     /**

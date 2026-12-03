@@ -98,8 +98,10 @@ class GraduacaoController extends Controller implements HasMiddleware
         $curriculoAluno = Aluno::getCurriculo($request, $aluno);
         // Verifica se o aluno pertence a um currículo cadastrado
         if (empty($curriculoAluno)) {
-            $nompes = Aluno::getDadosAcademicos($request, $aluno)->nompes;
-            $msg = "O aluno $aluno - $nompes não pertence a um currículo cadastrado neste sistema.";
+            $nompes = $dadosAcademicos->nompes;
+            $ano = substr($dadosAcademicos->dtainivin, 0, 4);
+            $msg = "O aluno $aluno - $nompes não pertence a um currículo cadastrado neste sistema "
+                ."(curso {$dadosAcademicos->codcur}, habilitação {$dadosAcademicos->codhab} - {$dadosAcademicos->nomhab}, ingresso em $ano).";
             $request->session()->flash('alert-danger', $msg);
 
             return redirect('/busca');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Ccg\Aluno;
 use App\Models\AlunosObservacoes;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -70,7 +71,7 @@ class AlunosObservacoesController extends Controller implements HasMiddleware
             }
         }
 
-        return redirect("/creditos/{$request->codpes}/pdf");
+        return redirect("/creditos/{$request->codpes}/pdf".Aluno::queryHabilitacao($request->id_crl));
     }
 
     /**

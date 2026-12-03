@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Ccg\Aluno;
 use App\Models\AlunosDispensas;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -58,7 +59,7 @@ class AlunosDispensasController extends Controller implements HasMiddleware
         }
 
         // Recalcula os créditos
-        return redirect("/creditos/{$request->codpes}");
+        return redirect("/creditos/{$request->codpes}".Aluno::queryHabilitacao($request->id_crl));
     }
 
     /**
