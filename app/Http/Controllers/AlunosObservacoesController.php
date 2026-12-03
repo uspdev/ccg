@@ -2,20 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\AlunosObservacoes;
+use App\Models\AlunosObservacoes;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Routing\Controllers\HasMiddleware;
 
-class AlunosObservacoesController extends Controller
+class AlunosObservacoesController extends Controller implements HasMiddleware
 {
-    public function __construct()
+    public static function middleware(): array
     {
-        $this->middleware('auth');
-    }    
-    
+        return ['auth'];
+    }
+
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -25,7 +27,7 @@ class AlunosObservacoesController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create()
     {
@@ -35,32 +37,31 @@ class AlunosObservacoesController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request)
     {
-        # Somente um registro, pk composta por id_crl e codpes
-        # Se existe o registro
+        // Somente um registro, pk composta por id_crl e codpes
+        // Se existe o registro
         $observacoes = AlunosObservacoes::where(['id_crl' => $request->id_crl, 'codpes' => $request->codpes])->first();
-        # Se existe o registro
-        if (!empty($observacoes)) {
-            # Se existe e $request->txtobs está vazio
+        // Se existe o registro
+        if (! empty($observacoes)) {
+            // Se existe e $request->txtobs está vazio
             if (empty(trim($request->txtobs))) {
-                #delete
+                // delete
                 $observacoes->delete();
-            # Se existe e $request->txtobs foi alterado
+                // Se existe e $request->txtobs foi alterado
             } elseif ($observacoes->txtobs != $request->txtobs) {
-                # update
+                // update
                 $observacoes->id_crl = $request->id_crl;
                 $observacoes->codpes = $request->codpes;
                 $observacoes->txtobs = $request->txtobs;
-                $observacoes->save();                
+                $observacoes->save();
             }
-        # Se não existe
+            // Se não existe
         } else {
-            # store
-            if (!empty(trim($request->txtobs))) {
+            // store
+            if (! empty(trim($request->txtobs))) {
                 $observacoes = new AlunosObservacoes;
                 $observacoes->id_crl = $request->id_crl;
                 $observacoes->codpes = $request->codpes;
@@ -69,14 +70,13 @@ class AlunosObservacoesController extends Controller
             }
         }
 
-        return redirect("/creditos/{$request->codpes}/pdf");    
+        return redirect("/creditos/{$request->codpes}/pdf");
     }
 
     /**
      * Display the specified resource.
      *
-     * @param  \App\AlunosObservacoes  $alunosObservacoes
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(AlunosObservacoes $alunosObservacoes)
     {
@@ -86,8 +86,7 @@ class AlunosObservacoesController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\AlunosObservacoes  $alunosObservacoes
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit(AlunosObservacoes $alunosObservacoes)
     {
@@ -97,9 +96,7 @@ class AlunosObservacoesController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\AlunosObservacoes  $alunosObservacoes
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, AlunosObservacoes $alunosObservacoes)
     {
@@ -109,8 +106,7 @@ class AlunosObservacoesController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\AlunosObservacoes  $alunosObservacoes
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(AlunosObservacoes $alunosObservacoes)
     {

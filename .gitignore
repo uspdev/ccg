@@ -12,9 +12,14 @@ yarn-error.log
 .env
 *~
 *.swp
-public/vendor/adminlte
-composer.lock
+public/vendor/laravel-usp-theme
 /teste
 .vsls.json
 .vscode
 
+/.phpunit.cache
+.phpunit.result.cache
+
+/.claude
+CLAUDE.md
+/.ddev

@@ -1,9 +1,9 @@
-@extends ('adminlte::page')
+@extends('layouts.app')
 
 @section('title', config('app.name') . ' - Contagem de Créditos da Graduação')
 
 @section('content_header')
-    <h1>{{ config('app.name') }} - Contagem de Créditos da Graduação</h1>
+    <h2>{{ config('app.name') }} - Contagem de Créditos da Graduação</h2>
 @stop
 
 @section('content')

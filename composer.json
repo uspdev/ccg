@@ -1,38 +1,35 @@
 {
-    "name": "laravel/laravel",
-    "description": "The Laravel Framework.",
-    "keywords": ["framework", "laravel"],
-    "license": "MIT",
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "uspdev/ccg",
     "type": "project",
+    "description": "Controle de Créditos de Graduação.",
+    "keywords": ["laravel", "usp", "graduacao"],
+    "license": "MIT",
     "require": {
-        "php": ">=7.2.5",
-        "barryvdh/laravel-snappy": "^0.4.4",
-        "fideloper/proxy": "~4.0",
+        "php": "^8.3",
+        "barryvdh/laravel-snappy": "^1.0",
         "h4cc/wkhtmltoimage-amd64": "0.12.x",
         "h4cc/wkhtmltopdf-amd64": "0.12.x",
-        "jeroennoten/laravel-adminlte": "^1.23",
-        "laravel/framework": "6.*",
-        "laravel/helpers": "^1.2",
-        "laravel/tinker": "~1.0",
-        "uspdev/replicado": "dev-master",
-        "uspdev/senhaunica-socialite": "dev-master",
-        "uspdev/wsfoto": "dev-master"
+        "laravel/framework": "^13.17",
+        "laravel/tinker": "^3.0",
+        "uspdev/laravel-usp-theme": "^2.8",
+        "uspdev/replicado": "^1.28",
+        "uspdev/senhaunica-socialite": "^4.5",
+        "uspdev/wsfoto": "^2.0"
     },
     "require-dev": {
-        "filp/whoops": "~2.0",
-        "fzaninotto/faker": "~1.4",
-        "mockery/mockery": "~1.0",
-        "phpunit/phpunit": "~7.0",
-        "squizlabs/php_codesniffer": "^3.3",
-        "symfony/thanks": "^1.0"
+        "fakerphp/faker": "^1.23",
+        "laravel/pail": "^1.2.5",
+        "laravel/pint": "^1.27",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
+        "phpunit/phpunit": "^12.5.12"
     },
     "autoload": {
-        "classmap": [
-            "database/seeds",
-            "database/factories"
-        ],
         "psr-4": {
-            "App\\": "app/"
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
         }
     },
     "autoload-dev": {
@@ -40,29 +37,42 @@
             "Tests\\": "tests/"
         }
     },
-    "extra": {
-        "laravel": {
-            "dont-discover": [
-            ]
-        }
-    },
     "scripts": {
+        "test": [
+            "@php artisan config:clear --ansi @no_additional_args",
+            "@php artisan test"
+        ],
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi",
+            "@php artisan vendor:publish --provider=\"Uspdev\\UspTheme\\ServiceProvider\" --tag=assets --force"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
         "post-create-project-cmd": [
-            "@php artisan key:generate"
+            "@php artisan key:generate --ansi"
         ],
-        "post-autoload-dump": [
-            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover"
+        "pre-package-uninstall": [
+            "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ]
     },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
     "config": {
+        "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
-        "optimize-autoloader": true
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
     },
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "prefer-stable": true
 }

@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+@extends('layouts.app')
 
 @section('title', config('app.name') . ' - Currículos - Adicionar Currículo')
 
@@ -10,12 +10,12 @@
 
     @include('flash')
 
-    <div class="box box-primary">
+    <div class="card mb-3">
         <form role="form" method="POST" action="/curriculos">
 
             {{ csrf_field() }}
 
-            <div class="box-body">
+            <div class="card-body">
                 <div class="form-group">
                     <label>Curso</label>
                     <select class="form-control select2" style="width: 100%;" id="codcur" name="codcur" required>
@@ -72,10 +72,8 @@
                 <div class="form-group">
                     <label for="dtainicrl">Ano de ingresso</label>
                     <div class="input-group">
-                        <div class="input-group-addon">
-                            <i class="glyphicon glyphicon-calendar"></i>
-                        </div>
-                        <input id="dtainicrl" name="dtainicrl" class="form-control datepicker" 
+                        <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-calendar-alt"></i></span></div>
+                        <input id="dtainicrl" name="dtainicrl" class="form-control ccg-datepicker" 
                             data-inputmask="'alias': 'dd/mm/yyyy'" data-mask="" type="text" required>
                     </div>
                 </div>
@@ -84,7 +82,7 @@
                         <textarea id="txtobs" name="txtobs" class="form-control" rows="3" placeholder="Digite aqui"></textarea>
                 </div>
             </div>
-            <div class="box-footer">
+            <div class="card-footer">
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
           </form> 
@@ -93,42 +91,9 @@
 @stop
 
 @section('js')
-    
+    @include('partials.js-padrao')
+
     <script type="text/javascript">
-        $(function () {
-            //Initialize Select2 Elements
-            $('.select2').select2({
-                placeholder:    "Selecione",
-                allowClear:     true
-            });
-            
-            //Datepicker
-            $('.datepicker').datepicker({
-                format:         "dd/mm/yyyy",
-                viewMode:       "years", 
-                minViewMode:    "years",
-                autoclose:      true
-            });
-
-            // DataTables
-            $('.datatable').DataTable({
-                language    	: {
-                    url     : '//cdn.datatables.net/plug-ins/1.10.19/i18n/Portuguese-Brasil.json'
-                },  
-                paging      	: true,
-                lengthChange	: true,
-                searching   	: true,
-                ordering    	: true,
-                info        	: true,
-                autoWidth   	: true,
-                lengthMenu		: [
-					[ 10, 25, 50, 100, -1 ],
-					[ '10 linhas', '25 linhas', '50 linhas', '100 linhas', 'Mostar todos' ]
-    			],
-				pageLength  	: -1
-            });
-        })
-
         // Exemplo adaptado de https://stackoverflow.com/questions/43820002/filter-seelct2-by-optgroup-from-another-select2
         $(document).ready(function() {
             let habilitacao_html = $('select[name=codhab]').html();

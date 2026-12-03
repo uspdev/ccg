@@ -1,25 +1,25 @@
-@extends('adminlte::page')
+@extends('layouts.app')
 
 @section('title', config('app.name') . ' - Versão impressa do Currículo ' . $curriculo['id'])
 
-@section('content_header')
-
+@section('css')
 <style>
-    .main-header {display: none;}
-    .main-sidebar {display: none;}
-    .content-wrapper {margin-left: 0px;}
+    /* versão de impressão: sem barras do tema */
+    #skin_header, #skin_login_bar, #menu, #skin_footer {display: none;}
 </style>
+@stop
 
+@section('content_header')
 <h1>Currículo {{ $curriculo['id'] }}</h1>
 @stop
 
 @section('content')
-    
-    <div class="nav-tabs-custom">
+
+    <div class="mb-3">
         <div class="tab-content">
             <div class="tab-pane active" id="tab_1">
-                <div class="box-primary">
-                    <div class="box-body table-responsive no-padding">
+                <div class="mb-3">
+                    <div class="card-body table-responsive p-0">
                         <table class="table">
                             <tr>
                                 <th style="width: 30%;">Curso</th>
@@ -55,7 +55,7 @@
                                 <td>{!! nl2br(e($curriculo['txtobs'])) !!}</td>
                             </tr>                             
                         </table>                       
-                        <table class="table table-bordered table-striped table-hover datatable" style="width: 100%;">
+                        <table class="table table-bordered table-striped table-hover ccg-datatable" style="width: 100%;">
                             <thead>
                                 <tr>
                                     <th><label>Diciplinas Obrigatórias</label></th>
@@ -69,8 +69,8 @@
                                     <tr>
                                         <td style="width: 70%;">{{ $disciplinasObrigatoria['coddis'] }} - 
                                             {{ Uspdev\Replicado\Graduacao::nomeDisciplina($disciplinasObrigatoria['coddis']) }}
-                                            @if (App\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->get()->count() > 0)
-                                                @foreach (App\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->orderBy('coddis', 'asc')->get() as $disciplinaObrigatoriaEquivalente)
+                                            @if (App\Models\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->get()->count() > 0)
+                                                @foreach (App\Models\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->orderBy('coddis', 'asc')->get() as $disciplinaObrigatoriaEquivalente)
                                                     <br />
                                                     &nbsp;&nbsp;&nbsp;&nbsp;
                                                     <strong>{{ $disciplinaObrigatoriaEquivalente->tipeqv }}</strong> 
@@ -84,7 +84,7 @@
                             </tbody>
                         </table>
                         <br />
-                        <table class="table table-bordered table-striped table-hover datatable" style="width: 100%;">
+                        <table class="table table-bordered table-striped table-hover ccg-datatable" style="width: 100%;">
                             <thead>
                                 <tr>
                                     <th><label>Diciplinas Optativas Eletivas</label></th>
@@ -103,7 +103,7 @@
                             </tbody>
                         </table>  
                         <br />             
-                        <table class="table table-bordered table-striped table-hover datatable" style="width: 100%;">
+                        <table class="table table-bordered table-striped table-hover ccg-datatable" style="width: 100%;">
                             <thead>
                                 <tr>
                                     <th><label>Diciplinas Licenciaturas (Faculdade de Educação)</label></th>
@@ -117,8 +117,8 @@
                                     <tr>
                                         <td style="width: 70%;">{{ $disciplinasLicenciatura['coddis'] }} - 
                                             {{ Uspdev\Replicado\Graduacao::nomeDisciplina($disciplinasLicenciatura['coddis']) }}
-                                            @if (App\DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinasLicenciatura->id)->get()->count() > 0)
-                                                @foreach (App\DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinasLicenciatura->id)->orderBy('coddis', 'asc')->get() as $disciplinaLicenciaturaEquivalente)
+                                            @if (App\Models\DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinasLicenciatura->id)->get()->count() > 0)
+                                                @foreach (App\Models\DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinasLicenciatura->id)->orderBy('coddis', 'asc')->get() as $disciplinaLicenciaturaEquivalente)
                                                     <br />
                                                     &nbsp;&nbsp;&nbsp;&nbsp;
                                                     <strong>{{ $disciplinaLicenciaturaEquivalente->tipeqv }}</strong> 

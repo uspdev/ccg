@@ -1,16 +1,23 @@
 <?php
 
-use App\DisciplinasObrigatoria;
-use Faker\Generator as Faker;
+namespace Database\Factories;
 
-$factory->define(App\DisciplinasObrigatoriasEquivalente::class, function (Faker $faker) {
-    return [
-        'id_dis_obr' => function () {
-            return DisciplinasObrigatoria::orderByRaw("RAND()")
-                ->take(1)
-                ->first()
-                ->id;
-        },
-        'coddis' => $faker->regexify('([C])([A-Z][A-Z])([0][0-9][0-9][0-9])'), # CXX0101 - CXX0999
-    ];
-});
+use App\Models\DisciplinasObrigatoria;
+use App\Models\DisciplinasObrigatoriasEquivalente;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<DisciplinasObrigatoriasEquivalente>
+ */
+class DisciplinasObrigatoriasEquivalenteFactory extends Factory
+{
+    public function definition(): array
+    {
+        return [
+            // disciplina obrigatória existente sorteada; cria uma se não houver
+            'id_dis_obr' => fn () => DisciplinasObrigatoria::inRandomOrder()->value('id') ?? DisciplinasObrigatoria::factory(),
+            'coddis' => fake()->unique()->regexify('C[A-Z]{2}0[0-9]{3}'), // CXX0000 - CXX0999
+            'tipeqv' => fake()->randomElement(['E', 'OU']), // tipo de equivalência
+        ];
+    }
+}

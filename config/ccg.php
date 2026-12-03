@@ -13,7 +13,7 @@ return [
     |--------------------------------------------------------------------------
     | Prefixo dos códigos de disciplinas de graduação oferecidas da unidade
     |--------------------------------------------------------------------------
-    |  
+    |
     |   Geralente são as siglas dos departamentos de ensino.
     |   Exemplo na ECA:
     |   Departamento de Comunicações e Artes = CAC
@@ -24,15 +24,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Nºs USP das pessoas que vão acessar como secretaria = Serviço de Graduação
+    | Secretaria = Serviço de Graduação
     |--------------------------------------------------------------------------
-    |   
-    |   Devem ser colocados separados por vírgula sem espaço
+    |
+    |   Definida pelo uspdev/senhaunica-socialite: os nºs USP da secretaria vão em
+    |   SENHAUNICA_GERENTES (permissão "manager") e os da TI em SENHAUNICA_ADMINS.
+    |   Veja o gate "secretaria" em App\Providers\AppServiceProvider.
     */
-    'codpesAdmins' => env('CODPES_ADMINS'),
 
-    /* TODO: DOCUMENTAR ESSE AQUI NO REPLICADO */
-    'codUnd' => env('REPLICADO_CODUND'),
+    /*
+    |--------------------------------------------------------------------------
+    | Código da unidade
+    |--------------------------------------------------------------------------
+    |
+    |   O mesmo REPLICADO_CODUNDCLG lido pelo uspdev/replicado (obterCursoAtivo,
+    |   listarAtivos etc.). REPLICADO_CODUND é aceito por compatibilidade com
+    |   instalações antigas.
+    */
+    'codUnd' => env('REPLICADO_CODUNDCLG', env('REPLICADO_CODUND')),
 
     /*
     |--------------------------------------------------------------------------

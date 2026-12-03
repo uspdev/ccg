@@ -51,9 +51,13 @@ Esses dados devem ser comparados com o currículo previamente cadastrado na ferr
 
 <img src="docs/model.png" width="80%" />
 
+## Requisitos
+
+- PHP 8.3 ou superior (Laravel 13), com as extensões padrão do Laravel e `php-curl`
+- Composer 2
+- Biblioteca PHP referente ao sgbd da base replicada (ex.: `php8.4-sybase`, que fornece o `pdo_dblib`)
+
 ## Procedimentos de deploy
- 
-- Adicionar a biblioteca PHP referente ao sgbd da base replicada
 
 ```bash
 composer install
@@ -66,19 +70,28 @@ cp .env.example .env
 sudo apt-get install libxrender1
 ```
 
-- Editar o arquivo .env
+- Editar o arquivo .env (o `.env.example` documenta todas as variáveis)
     - Dados da conexão na base do sistema
-    - Dados da conexão na base replicada
-    - Nº USP dos funcionários da secretaria / Serviço de Graduação da unidade que acessarão o sistema
+    - Dados da conexão na base replicada (`REPLICADO_*`), incluindo o código da unidade em `REPLICADO_CODUNDCLG`
+    - Credenciais da Senha Única (`SENHAUNICA_KEY`, `SENHAUNICA_SECRET`, `SENHAUNICA_CALLBACK_ID`); o callback é `APP_URL/callback`
+    - Nº USP dos funcionários da secretaria / Serviço de Graduação em `SENHAUNICA_GERENTES` e da TI em `SENHAUNICA_ADMINS` (separados por vírgula)
     - Nº USP do aluno (desenvolvimento) para simular o acesso como aluno de Graduação
-        - Em desenvolvimento: setar APP_ENV como dev e setar COPES_ALUNO com o Nº USP do aluno
+        - Em desenvolvimento: setar APP_ENV como dev e setar CODPES_ALUNO com o Nº USP do aluno
         - Em produção: setar APP_ENV como prd e deixar CODPES_ALUNO em branco
-    - Código da unidade local
     - Credenciais do wsfoto
     - Prefixo dos códigos de disciplinas de graduação oferecidas da unidade
     - Quantidade mínima de caracteres digitados para busca por parte do nome
+    - `APP_URL` com a URL pública do sistema (o laravel-usp-theme usa esse valor na tag `<base href>`; se estiver errado, os links do menu quebram)
+    - `USP_THEME_SKIN` com o skin do laravel-usp-theme (padrão `uspdev`)
 
-As diretivas específicas do sistema `CCG` estão documentadas em `config/ccg.php`
+As diretivas específicas do sistema `CCG` estão documentadas em `config/ccg.php` e as do tema em `config/laravel-usp-theme.php` (menu, login/logout).
+
+Acesso: só entram a secretaria (permissão `manager` do senhaunica-socialite, ou `admin`) e os alunos ativos de graduação da unidade. Os admins também têm a tela de usuários (`/senhaunica-users`) e o recurso de assumir identidade.
+
+- Secretaria: além de `SENHAUNICA_GERENTES`, um admin pode dar a permissão `manager` a um usuário pela tela `/senhaunica-users`.
+- Login local (opcional, `SENHAUNICA_ALLOWS_LOGINLOCAL=1`): permite entrar com e-mail e senha de um usuário local, criado por um admin em `/senhaunica-users`. Quem entra pela Senha Única não tem senha local.
+    - O login local não passa pela restrição de acesso a secretaria e alunos (o listener `RestringeAcessoAoCcg` só roda no login pela Senha Única). Um usuário local sem a permissão `manager` entra, mas só vê a página inicial, porque as telas da secretaria são protegidas por `can:secretaria` nas rotas.
+    - Para aplicar a mesma restrição no login local, registre um listener para o evento `Illuminate\Auth\Events\Login` com a regra de `RestringeAcessoAoCcg`.
 
 - Configurações finais do framework e do sistema:
 
@@ -87,13 +100,20 @@ php artisan key:generate
 php artisan migrate
 ```
 
-- Publicando assets do AdminLTE
+### Atualizando uma instalação da versão Laravel 6
+
+- Atualizar o PHP do servidor para 8.3 ou superior
+- No `.env`, copiar os nºs USP de `CODPES_ADMINS` (não é mais usado) para `SENHAUNICA_GERENTES`; conferir `REPLICADO_CODUNDCLG`
+- Rodar `composer install` e `php artisan migrate`: as migrations criam `users.codpes` (preenchido a partir do `id`, onde o sistema gravava o nº USP) e as tabelas de permissões
+- Rodar `php artisan optimize:clear` para descartar config, rotas e views em cache da versão antiga
+
+- Os assets do laravel-usp-theme são publicados automaticamente em `public/vendor/laravel-usp-theme` a cada `composer install`/`composer dump-autoload`. Para publicar manualmente:
 
 ```bash
-php artisan vendor:publish --provider="JeroenNoten\LaravelAdminLte\ServiceProvider" --tag=assets --force
+php artisan vendor:publish --provider="Uspdev\UspTheme\ServiceProvider" --tag=assets --force
 ```
 
-- Adicione permissão de escrita na pasta storage
+- Adicione permissão de escrita nas pastas `storage` e `bootstrap/cache`
 
 Caso falte alguma dependência, siga as instruções do `composer`.
 
@@ -101,7 +121,7 @@ Caso falte alguma dependência, siga as instruções do `composer`.
 
 github: [uspdev/replicado](https://github.com/uspdev/replicado)
 
-github: [jeroennoten/Laravel-AdminLTE](https://github.com/jeroennoten/Laravel-AdminLTE)
+github: [uspdev/laravel-usp-theme](https://github.com/uspdev/laravel-usp-theme)
 
 github: [uspdev/senhaunica-socialite](https://github.com/uspdev/senhaunica-socialite)
 
@@ -118,4 +138,14 @@ Siga o guia no site do [uspdev](https://uspdev.github.io/contribua)
 
 ### Padrões de Projeto
 
-Utilizamos a [PSR-2](https://www.php-fig.org/psr/psr-2/) para padrões de projeto. Ajuste seu editor favorito para a especificação.
+O código segue o padrão do Laravel, aplicado com o [Pint](https://laravel.com/docs/pint):
+
+```bash
+./vendor/bin/pint
+```
+
+### Testes
+
+```bash
+php artisan test
+```
