@@ -12,6 +12,7 @@
         "h4cc/wkhtmltopdf-amd64": "0.12.x",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
+        "uspdev/laravel-tools": "^1.7",
         "uspdev/laravel-usp-theme": "^2.8",
         "uspdev/replicado": "^1.28",
         "uspdev/senhaunica-socialite": "^4.5",
