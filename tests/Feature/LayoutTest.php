@@ -11,7 +11,7 @@ class LayoutTest extends TestCase
      *
      * @return void
      */
-    public function testHomeUsaLaravelUspTheme()
+    public function test_home_usa_laravel_usp_theme()
     {
         $response = $this->get('/');
 
@@ -25,14 +25,14 @@ class LayoutTest extends TestCase
      *
      * @return void
      */
-    public function testHomeVisitanteSemMenuRestrito()
+    public function test_home_visitante_sem_menu_restrito()
     {
         $response = $this->get('/');
 
         $response->assertSee('Não autenticado');
-        $response->assertSee('href="login"');
-        $response->assertDontSee('href="curriculos"');
-        $response->assertDontSee('href="busca"');
-        $response->assertDontSee('href="creditos"');
+        $response->assertSee('href="login"', false);
+        $response->assertDontSee('href="curriculos"', false);
+        $response->assertDontSee('href="busca"', false);
+        $response->assertDontSee('href="creditos"', false);
     }
 }
