@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\Auth;
+use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
@@ -31,16 +31,15 @@ class AppServiceProvider extends ServiceProvider
         // Adiciona suporte para MariaDB ao rodar migrations
         Schema::defaultStringLength(191);
 
-        // Verifica se id do usuário logado está na env CODPES_ADMINS
-        Gate::define('secretaria', function ($user) {
-            $codpesAdmins = explode(',', trim(config('ccg.codpesAdmins')));
-
-            return Auth::check() && in_array(Auth::user()->id, $codpesAdmins);
+        // Secretaria / Serviço de Graduação: permissão hierárquica "manager" do
+        // senhaunica-socialite (SENHAUNICA_GERENTES). Admins (SENHAUNICA_ADMINS) também passam.
+        Gate::define('secretaria', function (User $user) {
+            return $user->can('manager');
         });
 
-        // Verifica se o usuário logado é aluno ativo de graduação na unidade
-        Gate::define('alunos', function ($user) {
-            return Graduacao::verifica(Auth::user()->id, config('ccg.codUnd'));
+        // Aluno ativo de graduação na unidade
+        Gate::define('alunos', function (User $user) {
+            return (bool) Graduacao::verifica($user->codpes, config('ccg.codUnd'));
         });
     }
 }

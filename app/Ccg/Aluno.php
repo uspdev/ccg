@@ -30,7 +30,7 @@ class Aluno
         $gate = Core::getGate();
         if ($codpes === null and $gate == 'alunos') {
             // Se o aluno logou no sistema
-            $aluno = Auth::user()->id;
+            $aluno = Auth::user()->codpes;
         } elseif ($gate == 'secretaria' and $codpes === null) {
             // Se a secretaria logou no sistema e clicou em Créditos do Aluno
             // Esta situação serve somente para simular o link Meus Créditos

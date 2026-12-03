@@ -14,8 +14,8 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            // no ccg o id é o nº USP (codpes)
-            'id' => fake()->unique()->numberBetween(1000000, 99999999),
+            // nº USP (o senhaunica-socialite localiza o usuário por esta coluna)
+            'codpes' => fake()->unique()->numberBetween(1000000, 99999999),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'remember_token' => Str::random(10),

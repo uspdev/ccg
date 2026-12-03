@@ -37,10 +37,11 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame(Curriculo::first()->id, $disciplina->id_crl);
     }
 
-    public function test_factory_de_usuario_usa_codpes_como_id(): void
+    public function test_factory_de_usuario_preenche_codpes(): void
     {
         $user = User::factory()->create();
 
-        $this->assertSame((int) $user->id, $user->codpes);
+        $this->assertNotNull($user->fresh()->codpes);
+        $this->assertSame($user->id, User::where('codpes', $user->codpes)->value('id'));
     }
 }

@@ -35,12 +35,4 @@ return [
         ],
     ],
 
-    // Usado pelo LoginController atual; revisar na etapa 3 (senhaunica-socialite 4.x tem config própria)
-    'senhaunica' => [
-        'client_id' => env('SENHAUNICA_KEY'),
-        'client_secret' => env('SENHAUNICA_SECRET'),
-        'callback_id' => env('SENHAUNICA_CALLBACK_ID'),
-        'redirect' => '/',
-    ],
-
 ];

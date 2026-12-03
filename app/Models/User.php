@@ -5,10 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
+use Uspdev\SenhaunicaSocialite\Traits\HasSenhaunica;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasFactory, HasRoles, HasSenhaunica, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -16,6 +18,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
+        'codpes',
         'name',
         'email',
         'password',
@@ -41,14 +44,5 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
         ];
-    }
-
-    /**
-     * Nº USP do usuário (no ccg a chave primária "id" é o codpes).
-     * Usado pelo laravel-usp-theme, que lê Auth::user()->codpes.
-     */
-    public function getCodpesAttribute(): int
-    {
-        return (int) $this->id;
     }
 }

@@ -62,9 +62,7 @@
     },
     "extra": {
         "laravel": {
-            "dont-discover": [
-                "uspdev/senhaunica-socialite"
-            ]
+            "dont-discover": []
         }
     },
     "config": {
