@@ -88,6 +88,11 @@ As diretivas específicas do sistema `CCG` estão documentadas em `config/ccg.ph
 
 Acesso: só entram a secretaria (permissão `manager` do senhaunica-socialite, ou `admin`) e os alunos ativos de graduação da unidade. Os admins também têm a tela de usuários (`/senhaunica-users`) e o recurso de assumir identidade.
 
+- Secretaria: além de `SENHAUNICA_GERENTES`, um admin pode dar a permissão `manager` a um usuário pela tela `/senhaunica-users`.
+- Login local (opcional, `SENHAUNICA_ALLOWS_LOGINLOCAL=1`): permite entrar com e-mail e senha de um usuário local, criado por um admin em `/senhaunica-users`. Quem entra pela Senha Única não tem senha local.
+    - O login local não passa pela restrição de acesso a secretaria e alunos (o listener `RestringeAcessoAoCcg` só roda no login pela Senha Única). Um usuário local sem a permissão `manager` entra, mas só vê a página inicial, porque as telas da secretaria são protegidas por `can:secretaria` nas rotas.
+    - Para aplicar a mesma restrição no login local, registre um listener para o evento `Illuminate\Auth\Events\Login` com a regra de `RestringeAcessoAoCcg`.
+
 - Configurações finais do framework e do sistema:
 
 ```bash
