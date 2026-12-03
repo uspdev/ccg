@@ -53,9 +53,9 @@
                         <td>
                             {{-- Se não existe disciplina cadastrada, pode apagar --}}
                             @if (
-                                (App\DisciplinasObrigatoria::where('id_crl', $curriculo->id)->get()->count() == 0) and 
-                                (App\DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->get()->count() == 0) and  
-                                (App\DisciplinasLicenciatura::where('id_crl', $curriculo->id)->get()->count() == 0)                                 
+                                (App\Models\DisciplinasObrigatoria::where('id_crl', $curriculo->id)->get()->count() == 0) and 
+                                (App\Models\DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->get()->count() == 0) and  
+                                (App\Models\DisciplinasLicenciatura::where('id_crl', $curriculo->id)->get()->count() == 0)                                 
                             ) 
                                 <form role="form" method="POST" action="/curriculos/{{ $curriculo->id }}">
                                 {{ csrf_field() }}
@@ -82,9 +82,9 @@
                                 </button>
                             {{-- Se não existe disciplina cadastrada, pode apagar --}}
                             @if (
-                                (App\DisciplinasObrigatoria::where('id_crl', $curriculo->id)->get()->count() == 0) and 
-                                (App\DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->get()->count() == 0) and  
-                                (App\DisciplinasLicenciatura::where('id_crl', $curriculo->id)->get()->count() == 0)                                 
+                                (App\Models\DisciplinasObrigatoria::where('id_crl', $curriculo->id)->get()->count() == 0) and 
+                                (App\Models\DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->get()->count() == 0) and  
+                                (App\Models\DisciplinasLicenciatura::where('id_crl', $curriculo->id)->get()->count() == 0)                                 
                             )                             
                                 <button type="button" class="btn btn-info btn-sm" 
                                     onclick='location.href="curriculos/{{ $curriculo->id }}/alunos";' title="Listar Alunos">
@@ -120,19 +120,19 @@
                                                 </p>
                                                 <p><strong>As Diciplinas abaixo serão automaticamente removidas junto com o Currículo</strong></p>
                                                 <p><strong>Obrigatórias</strong>
-                                                @foreach (App\DisciplinasObrigatoria::where('id_crl', $curriculo->id)->get() as $obrigatoria)
+                                                @foreach (App\Models\DisciplinasObrigatoria::where('id_crl', $curriculo->id)->get() as $obrigatoria)
                                                     <br />{{ $obrigatoria['coddis'] }} - 
                                                         {{ Uspdev\Replicado\Graduacao::nomeDisciplina($obrigatoria['coddis']) }}
                                                 @endforeach
                                                 </p>
                                                 <p><strong>Optativas Eletivas</strong>
-                                                @foreach (App\DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->get() as $optativasEletiva)
+                                                @foreach (App\Models\DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->get() as $optativasEletiva)
                                                     <br />{{ $optativasEletiva['coddis'] }} - 
                                                         {{ Uspdev\Replicado\Graduacao::nomeDisciplina($optativasEletiva['coddis']) }}
                                                 @endforeach
                                                 </p>
                                                 <p><strong>Licenciaturas</strong>
-                                                @foreach (App\DisciplinasLicenciatura::where('id_crl', $curriculo->id)->get() as $licenciatura)
+                                                @foreach (App\Models\DisciplinasLicenciatura::where('id_crl', $curriculo->id)->get() as $licenciatura)
                                                     <br />{{ $licenciatura['coddis'] }} - 
                                                         {{ Uspdev\Replicado\Graduacao::nomeDisciplina($licenciatura['coddis']) }}
                                                 @endforeach

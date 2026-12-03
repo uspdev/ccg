@@ -24,7 +24,7 @@
                     {{ Uspdev\Replicado\Graduacao::nomeDisciplina($disciplinasObrigatoria['coddis']) }}</td>
                 <td style="width: 30%;">   
                     {{-- Se existe disciplina equivalente cadastrada, mostra as equivalentes --}}
-                    @if (App\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->get()->count() > 0)
+                    @if (App\Models\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->get()->count() > 0)
                         <button type="button" class="btn btn-info btn-sm" title="Disciplinas Obrigatórias Equivalentes" 
                             onclick="location.href='/disciplinasObrEquivalentes/{{ $disciplinasObrigatoria->id }}';">
                             <span class="fas fa-eye"></span>
@@ -36,7 +36,7 @@
                         <span class="fas fa-plus"></span>
                     </button>
                     {{-- Se não existe disciplina equivalente cadastrada, pode apagar --}}
-                    @if (App\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->get()->count() == 0) 
+                    @if (App\Models\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->get()->count() == 0) 
                         <form style="float: left; margin-right: 3px;" role="form" method="POST" action="/disciplinasObrigatorias/{{ $disciplinasObrigatoria->id }}">
                             {{ csrf_field() }}
                             {{ method_field('delete') }}                                  
@@ -65,7 +65,7 @@
                                         </strong></p>
                                         <p><strong>As Diciplinas abaixo serão automaticamente removidas junto com a Disciplina Obrigatória</strong></p>
                                         <p><strong>Equivalentes</strong>                                                        
-                                        @foreach (App\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->get() as $obrigatoriaEquivalente)
+                                        @foreach (App\Models\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->get() as $obrigatoriaEquivalente)
                                             <br />{{ $obrigatoriaEquivalente['coddis'] }} - 
                                                 {{ Uspdev\Replicado\Graduacao::nomeDisciplina($obrigatoriaEquivalente['coddis']) }}
                                         @endforeach
@@ -137,7 +137,7 @@
                     {{ Uspdev\Replicado\Graduacao::nomeDisciplina($disciplinasLicenciatura['coddis']) }}</td>
                 <td style="width: 30%;">   
                     {{-- Se existe disciplina equivalente cadastrada, mostra as equivalentes --}}
-                    @if (App\DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinasLicenciatura->id)->get()->count() > 0)
+                    @if (App\Models\DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinasLicenciatura->id)->get()->count() > 0)
                         <button type="button" class="btn btn-info btn-sm" title="Disciplinas Licenciaturas Equivalentes" 
                             onclick="location.href='/disciplinasLicEquivalentes/{{ $disciplinasLicenciatura->id }}';">
                             <span class="fas fa-eye"></span>
@@ -149,7 +149,7 @@
                         <span class="fas fa-plus"></span>
                     </button>
                     {{-- Se não existe disciplina equivalente cadastrada, pode apagar --}}
-                    @if (App\DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinasLicenciatura->id)->get()->count() == 0) 
+                    @if (App\Models\DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinasLicenciatura->id)->get()->count() == 0) 
                         <form style="float: left; margin-right: 3px;" role="form" method="POST" action="/disciplinasLicenciaturas/{{ $disciplinasLicenciatura->id }}">
                             {{ csrf_field() }}
                             {{ method_field('delete') }}                                  
@@ -178,7 +178,7 @@
                                         </strong></p>
                                         <p><strong>As Diciplinas abaixo serão automaticamente removidas junto com a Disciplina Licenciatura</strong></p>
                                         <p><strong>Equivalentes</strong>                                                        
-                                        @foreach (App\DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinasLicenciatura->id)->get() as $licenciaturaEquivalente)
+                                        @foreach (App\Models\DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinasLicenciatura->id)->get() as $licenciaturaEquivalente)
                                             <br />{{ $licenciaturaEquivalente['coddis'] }} - 
                                                 {{ Uspdev\Replicado\Graduacao::nomeDisciplina($licenciaturaEquivalente['coddis']) }}
                                         @endforeach

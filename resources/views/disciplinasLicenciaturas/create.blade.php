@@ -58,7 +58,7 @@
                                     {{ Uspdev\Replicado\Graduacao::nomeDisciplina($disciplinasLicenciatura['coddis']) }}</td>
                                 <td>                              
                                     {{-- Se existe disciplina equivalente cadastrada, mostra as equivalentes --}}
-                                    @if (App\DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinasLicenciatura->id)->get()->count() > 0)
+                                    @if (App\Models\DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinasLicenciatura->id)->get()->count() > 0)
                                         <button type="button" class="btn btn-info btn-sm" title="Disciplinas Licenciaturas Equivalentes" 
                                             onclick="location.href='/disciplinasLicEquivalentes/{{ $disciplinasLicenciatura->id }}';">
                                             <span class="fas fa-eye"></span>

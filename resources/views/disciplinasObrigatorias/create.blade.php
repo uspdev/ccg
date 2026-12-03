@@ -58,7 +58,7 @@
                                     {{ Uspdev\Replicado\Graduacao::nomeDisciplina($disciplinasObrigatoria['coddis']) }}</td>
                                 <td>                           
                                     {{-- Se existe disciplina equivalente cadastrada, mostra as equivalentes --}}
-                                    @if (App\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->get()->count() > 0)
+                                    @if (App\Models\DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinasObrigatoria->id)->get()->count() > 0)
                                         <button type="button" class="btn btn-info btn-sm" title="Disciplinas Obrigatórias Equivalentes" 
                                             onclick="location.href='/disciplinasObrEquivalentes/{{ $disciplinasObrigatoria->id }}';">
                                             <span class="fas fa-eye"></span>

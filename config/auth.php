@@ -1,6 +1,6 @@
 <?php
 
-use App\User; // vai para App\Models\User na etapa 2
+use App\Models\User;
 
 return [
 

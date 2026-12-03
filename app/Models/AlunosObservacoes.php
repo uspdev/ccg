@@ -1,6 +1,6 @@
 <?php
 
-namespace App;
+namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
@@ -10,6 +10,6 @@ class AlunosObservacoes extends Model
 
     public function curriculo()
     {
-        return $this->belongsTo('App\Curriculo');
-    }    
+        return $this->belongsTo(Curriculo::class);
+    }
 }

@@ -2,62 +2,62 @@
 
 namespace App\Http\Controllers;
 
-use App\Curriculo;
-use App\DisciplinasObrigatoria;
-use App\DisciplinasObrigatoriasEquivalente;
-use App\DisciplinasOptativasEletiva;
-use App\DisciplinasLicenciatura;
-use App\DisciplinasLicenciaturasEquivalente;
-use Illuminate\Http\Request;
-use Auth;
-use Uspdev\Replicado\Connection;
-use Uspdev\Replicado\Graduacao;
-use Carbon\Carbon;
 use App\Ccg\Aluno;
+use App\Models\Curriculo;
+use App\Models\DisciplinasLicenciatura;
+use App\Models\DisciplinasLicenciaturasEquivalente;
+use App\Models\DisciplinasObrigatoria;
+use App\Models\DisciplinasObrigatoriasEquivalente;
+use App\Models\DisciplinasOptativasEletiva;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Uspdev\Replicado\Graduacao;
 
-class CurriculoController extends Controller
+class CurriculoController extends Controller implements HasMiddleware
 {
-    public function __construct()
+    public static function middleware(): array
     {
-        $this->middleware('auth');
+        return ['auth'];
     }
-        
+
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
         // $curriculos = Curriculo::all();
 
-        # Descobrir qual é o ano mais recente com Currículo cadastrado, do contrário considera o ano atual
+        // Descobrir qual é o ano mais recente com Currículo cadastrado, do contrário considera o ano atual
         $anos = Curriculo::select('dtainicrl')
             ->groupBy('dtainicrl')
             ->orderBy('dtainicrl', 'desc')
             ->get();
 
-        # Get ano
+        // Get ano
         if (isset(explode('=', url()->full())[1])) {
             if (explode('=', url()->full())[1] == 'Tudo') {
                 $ano = explode('=', url()->full())[1];
             } else {
-                $ano = explode('=', url()->full())[1] . '-01-01';
+                $ano = explode('=', url()->full())[1].'-01-01';
             }
         } else {
             $ano = Curriculo::select('dtainicrl')
                 ->groupBy('dtainicrl')
                 ->orderBy('dtainicrl', 'desc')
                 ->first()
-                ->dtainicrl ?? Carbon::now()->format('Y') . '-01-01';
+                ->dtainicrl ?? Carbon::now()->format('Y').'-01-01';
         }
 
-        # Verifica se são todos os anos
+        // Verifica se são todos os anos
         if ($ano == 'Tudo') {
             $curriculos = Curriculo::all();
         } else {
             $curriculos = Curriculo::where('dtainicrl', $ano)->get();
-        }        
+        }
 
         return view('curriculos.index', compact('curriculos', 'ano', 'anos'));
     }
@@ -65,27 +65,27 @@ class CurriculoController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create()
     {
         $cursosHabilitacoes = Graduacao::obterCursosHabilitacoes(config('ccg.codUnd'));
-        
-        // Ordena por curso em ordem crescente
-        array_multisort(array_column($cursosHabilitacoes, "codcur"), SORT_ASC, $cursosHabilitacoes);
 
-        $cursos = array();
+        // Ordena por curso em ordem crescente
+        array_multisort(array_column($cursosHabilitacoes, 'codcur'), SORT_ASC, $cursosHabilitacoes);
+
+        $cursos = [];
         foreach ($cursosHabilitacoes as $curso) {
-            if (!in_array(array('codcur' => $curso['codcur'], 'nomcur' => $curso['nomcur']), $cursos)) {
-                array_push($cursos, array('codcur' => $curso['codcur'], 'nomcur' => $curso['nomcur']));
+            if (! in_array(['codcur' => $curso['codcur'], 'nomcur' => $curso['nomcur']], $cursos)) {
+                array_push($cursos, ['codcur' => $curso['codcur'], 'nomcur' => $curso['nomcur']]);
             }
-        }  
-        
-        $habilitacoes = array();
+        }
+
+        $habilitacoes = [];
         foreach ($cursosHabilitacoes as $habilitacao) {
-            if (!in_array(array('codhab' => $habilitacao['codhab'], 'nomhab' => $habilitacao['nomhab']), $habilitacoes)) {
-                array_push($habilitacoes, array('codhab' => $habilitacao['codhab'], 'nomhab' => $habilitacao['nomhab']));
-            }    
+            if (! in_array(['codhab' => $habilitacao['codhab'], 'nomhab' => $habilitacao['nomhab']], $habilitacoes)) {
+                array_push($habilitacoes, ['codhab' => $habilitacao['codhab'], 'nomhab' => $habilitacao['nomhab']]);
+            }
         }
 
         return view('curriculos.create', compact('cursos', 'habilitacoes', 'cursosHabilitacoes'));
@@ -94,8 +94,7 @@ class CurriculoController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request)
     {
@@ -108,10 +107,11 @@ class CurriculoController extends Controller
         $curriculo->dtainicrl = Carbon::parse($request->dtainicrl);
         $curriculo->txtobs = $request->txtobs;
         $curriculo->numtotcredisoptelt = $request->numtotcredisoptelt;
-        $curriculo->numtotcredisoptliv = $request->numtotcredisoptliv;        
+        $curriculo->numtotcredisoptliv = $request->numtotcredisoptliv;
         $curriculo->save();
 
         $request->session()->flash('alert-success', 'Curriculo cadastrado com sucesso!');
+
         return redirect('/curriculos');
     }
 
@@ -119,17 +119,17 @@ class CurriculoController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Curriculo $curriculo)
     {
         $disciplinasObrigatorias = DisciplinasObrigatoria::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();
         $disciplinasOptativasEletivas = DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();
         $disciplinasLicenciaturas = DisciplinasLicenciatura::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();
-        
+
         return view('curriculos.show', compact(
-            'curriculo', 
-            'disciplinasObrigatorias', 
+            'curriculo',
+            'disciplinasObrigatorias',
             'disciplinasOptativasEletivas',
             'disciplinasLicenciaturas'
         ));
@@ -139,36 +139,36 @@ class CurriculoController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit(Curriculo $curriculo)
     {
         $disciplinasObrigatorias = DisciplinasObrigatoria::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();
         $disciplinasOptativasEletivas = DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();
-        $disciplinasLicenciaturas = DisciplinasLicenciatura::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();        
+        $disciplinasLicenciaturas = DisciplinasLicenciatura::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();
         $cursosHabilitacoes = Graduacao::obterCursosHabilitacoes(config('ccg.codUnd'));
-        
+
         // Ordena por curso em ordem crescente
-        array_multisort(array_column($cursosHabilitacoes, "codcur"), SORT_ASC, $cursosHabilitacoes);
-        
-        $cursos = array();
+        array_multisort(array_column($cursosHabilitacoes, 'codcur'), SORT_ASC, $cursosHabilitacoes);
+
+        $cursos = [];
         foreach ($cursosHabilitacoes as $curso) {
-            if (!in_array(array('codcur' => $curso['codcur'], 'nomcur' => $curso['nomcur']), $cursos)) {
-                array_push($cursos, array('codcur' => $curso['codcur'], 'nomcur' => $curso['nomcur']));
+            if (! in_array(['codcur' => $curso['codcur'], 'nomcur' => $curso['nomcur']], $cursos)) {
+                array_push($cursos, ['codcur' => $curso['codcur'], 'nomcur' => $curso['nomcur']]);
             }
         }
 
-        $habilitacoes = array();
+        $habilitacoes = [];
         foreach ($cursosHabilitacoes as $habilitacao) {
-            if (!in_array(array('codhab' => $habilitacao['codhab'], 'nomhab' => $habilitacao['nomhab']), $habilitacoes)) {
-                array_push($habilitacoes, array('codhab' => $habilitacao['codhab'], 'nomhab' => $habilitacao['nomhab']));
-            }    
+            if (! in_array(['codhab' => $habilitacao['codhab'], 'nomhab' => $habilitacao['nomhab']], $habilitacoes)) {
+                array_push($habilitacoes, ['codhab' => $habilitacao['codhab'], 'nomhab' => $habilitacao['nomhab']]);
+            }
         }
 
         return view('curriculos.edit', compact(
-            'curriculo', 
-            'cursos', 
-            'habilitacoes', 
+            'curriculo',
+            'cursos',
+            'habilitacoes',
             'cursosHabilitacoes',
             'disciplinasObrigatorias',
             'disciplinasOptativasEletivas',
@@ -179,9 +179,8 @@ class CurriculoController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, Curriculo $curriculo)
     {
@@ -196,19 +195,21 @@ class CurriculoController extends Controller
         $curriculo->save();
 
         $request->session()->flash('alert-success', 'Curriculo salvo com sucesso!');
+
         return redirect("/curriculos/$curriculo->id");
     }
 
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id                
-     * @return \Illuminate\Http\Response                
+     * @param  int  $id
+     * @return Response
      */
     public function destroy(Curriculo $curriculo, Request $request)
-    {   
+    {
         $curriculo->delete();
         $request->session()->flash('alert-danger', 'Curriculo apagado!');
+
         return redirect('/curriculos');
     }
 
@@ -216,24 +217,24 @@ class CurriculoController extends Controller
      * Lista os alunos que pertencem ao Currículo
      *
      * @param  int  $id
-     * @return array  $alunosCurriculo
+     * @return array $alunosCurriculo
      */
     public function alunos(Curriculo $curriculo)
-    {   
-        # Traz somente os alunos do Currículo
+    {
+        // Traz somente os alunos do Currículo
         $alunosCurriculo = Aluno::getAlunosCurriculo($curriculo);
 
         $disciplinasObrigatorias = DisciplinasObrigatoria::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();
         $disciplinasOptativasEletivas = DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();
         $disciplinasLicenciaturas = DisciplinasLicenciatura::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();
-        
+
         return view('curriculos.show', compact(
-            'curriculo', 
-            'disciplinasObrigatorias', 
+            'curriculo',
+            'disciplinasObrigatorias',
             'disciplinasOptativasEletivas',
             'disciplinasLicenciaturas',
             'alunosCurriculo'
-        ));       
+        ));
     }
 
     /**
@@ -243,54 +244,54 @@ class CurriculoController extends Controller
      * @return view
      */
     public function print($id_crl)
-    {   
-        $curriculo = Curriculo::find($id_crl);     
+    {
+        $curriculo = Curriculo::find($id_crl);
         $disciplinasObrigatorias = DisciplinasObrigatoria::where('id_crl', $id_crl)->orderBy('coddis', 'asc')->get();
         $disciplinasOptativasEletivas = DisciplinasOptativasEletiva::where('id_crl', $id_crl)->orderBy('coddis', 'asc')->get();
         $disciplinasLicenciaturas = DisciplinasLicenciatura::where('id_crl', $id_crl)->orderBy('coddis', 'asc')->get();
 
         return view('curriculos.print', compact(
-            'curriculo', 
+            'curriculo',
             'disciplinasObrigatorias',
             'disciplinasOptativasEletivas',
             'disciplinasLicenciaturas'
-        ));     
+        ));
     }
 
     /**
      * Show the form for copy the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function copy(Curriculo $curriculo)
     {
         $disciplinasObrigatorias = DisciplinasObrigatoria::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();
         $disciplinasOptativasEletivas = DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();
-        $disciplinasLicenciaturas = DisciplinasLicenciatura::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();        
+        $disciplinasLicenciaturas = DisciplinasLicenciatura::where('id_crl', $curriculo->id)->orderBy('coddis', 'asc')->get();
         $cursosHabilitacoes = Graduacao::obterCursosHabilitacoes(config('ccg.codUnd'));
 
         // Ordena por curso em ordem crescente
-        array_multisort(array_column($cursosHabilitacoes, "codcur"), SORT_ASC, $cursosHabilitacoes);        
-        
-        $cursos = array();
+        array_multisort(array_column($cursosHabilitacoes, 'codcur'), SORT_ASC, $cursosHabilitacoes);
+
+        $cursos = [];
         foreach ($cursosHabilitacoes as $curso) {
-            if (!in_array(array('codcur' => $curso['codcur'], 'nomcur' => $curso['nomcur']), $cursos)) {
-                array_push($cursos, array('codcur' => $curso['codcur'], 'nomcur' => $curso['nomcur']));
+            if (! in_array(['codcur' => $curso['codcur'], 'nomcur' => $curso['nomcur']], $cursos)) {
+                array_push($cursos, ['codcur' => $curso['codcur'], 'nomcur' => $curso['nomcur']]);
             }
         }
 
-        $habilitacoes = array();
+        $habilitacoes = [];
         foreach ($cursosHabilitacoes as $habilitacao) {
-            if (!in_array(array('codhab' => $habilitacao['codhab'], 'nomhab' => $habilitacao['nomhab']), $habilitacoes)) {
-                array_push($habilitacoes, array('codhab' => $habilitacao['codhab'], 'nomhab' => $habilitacao['nomhab']));
-            }    
+            if (! in_array(['codhab' => $habilitacao['codhab'], 'nomhab' => $habilitacao['nomhab']], $habilitacoes)) {
+                array_push($habilitacoes, ['codhab' => $habilitacao['codhab'], 'nomhab' => $habilitacao['nomhab']]);
+            }
         }
 
         return view('curriculos.copy', compact(
-            'curriculo', 
-            'cursos', 
-            'habilitacoes', 
+            'curriculo',
+            'cursos',
+            'habilitacoes',
             'cursosHabilitacoes',
             'disciplinasObrigatorias',
             'disciplinasOptativasEletivas',
@@ -301,18 +302,17 @@ class CurriculoController extends Controller
     /**
      * Store Copy Curriculo a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function storeCopy(Request $request, Curriculo $curriculo)
     {
-        # Se não existe currículo, salva
-        if (Curriculo::where(array(
-                'codcur'    => $request->codcur,
-                'codhab'    => $request->codhab,
-                'dtainicrl' => Carbon::parse($request->dtainicrl) 
-            ))->get()->count() == 0) {
-            # Salvar o novo currículo
+        // Se não existe currículo, salva
+        if (Curriculo::where([
+            'codcur' => $request->codcur,
+            'codhab' => $request->codhab,
+            'dtainicrl' => Carbon::parse($request->dtainicrl),
+        ])->get()->count() == 0) {
+            // Salvar o novo currículo
             $curriculoNew = new Curriculo;
             $curriculoNew->codcur = $request->codcur;
             $curriculoNew->codhab = $request->codhab;
@@ -322,84 +322,86 @@ class CurriculoController extends Controller
             $curriculoNew->txtobs = $request->txtobs;
             $curriculo->numtotcredisoptelt = $request->numtotcredisoptelt;
             $curriculo->numtotcredisoptliv = $request->numtotcredisoptliv;
-            $curriculoNew->save();            
-            $disciplinasObrigatorias = DisciplinasObrigatoria::where('id_crl', $curriculo->id)->get()->toArray();    
-            # Salvar disciplinas obrigaórias, se tiver
-            if (!empty($disciplinasObrigatorias)) {                
+            $curriculoNew->save();
+            $disciplinasObrigatorias = DisciplinasObrigatoria::where('id_crl', $curriculo->id)->get()->toArray();
+            // Salvar disciplinas obrigaórias, se tiver
+            if (! empty($disciplinasObrigatorias)) {
                 foreach ($disciplinasObrigatorias as $disciplinaObrigatoria) {
                     $disciplinaObrigatoriaNew = new DisciplinasObrigatoria;
                     $disciplinaObrigatoriaNew->id_crl = $curriculoNew->id;
                     $disciplinaObrigatoriaNew->coddis = $disciplinaObrigatoria['coddis'];
-                    $disciplinaObrigatoriaNew->save();   
-                    $disciplinasObrigatoriasEquivalentes = DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinaObrigatoria['id'])->get()->toArray();                 
-                    # Salvar disciplinas obrigatórias equivalentes, se tiver 
-                    if (!empty($disciplinasObrigatoriasEquivalentes)) {
+                    $disciplinaObrigatoriaNew->save();
+                    $disciplinasObrigatoriasEquivalentes = DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $disciplinaObrigatoria['id'])->get()->toArray();
+                    // Salvar disciplinas obrigatórias equivalentes, se tiver
+                    if (! empty($disciplinasObrigatoriasEquivalentes)) {
                         foreach ($disciplinasObrigatoriasEquivalentes as $disciplinaObrigatoriaEquivalente) {
                             $disciplinaObrigatoriaEquivalenteNew = new DisciplinasObrigatoriasEquivalente;
                             $disciplinaObrigatoriaEquivalenteNew->id_dis_obr = $disciplinaObrigatoriaNew->id;
                             $disciplinaObrigatoriaEquivalenteNew->coddis = $disciplinaObrigatoriaEquivalente['coddis'];
                             $disciplinaObrigatoriaEquivalenteNew->tipeqv = $disciplinaObrigatoriaEquivalente['tipeqv'];
                             $disciplinaObrigatoriaEquivalenteNew->save();
-                        }    
+                        }
                     }
                 }
-            }    
-            $disciplinasEletivas = DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->get()->toArray();    
-            # Salvar disciplinas eletivas, se tiver
-            if (!empty($disciplinasEletivas)) {                
+            }
+            $disciplinasEletivas = DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->get()->toArray();
+            // Salvar disciplinas eletivas, se tiver
+            if (! empty($disciplinasEletivas)) {
                 foreach ($disciplinasEletivas as $disciplinaEletiva) {
                     $disciplinaEletivaNew = new DisciplinasOptativasEletiva;
                     $disciplinaEletivaNew->id_crl = $curriculoNew->id;
                     $disciplinaEletivaNew->coddis = $disciplinaEletiva['coddis'];
-                    $disciplinaEletivaNew->save();                    
+                    $disciplinaEletivaNew->save();
                 }
-            }             
-            $disciplinasLicenciaturas = DisciplinasLicenciatura::where('id_crl', $curriculo->id)->get()->toArray();    
-            # Salvar disciplinas licenciaturas, se tiver
-            if (!empty($disciplinasLicenciaturas)) {                
+            }
+            $disciplinasLicenciaturas = DisciplinasLicenciatura::where('id_crl', $curriculo->id)->get()->toArray();
+            // Salvar disciplinas licenciaturas, se tiver
+            if (! empty($disciplinasLicenciaturas)) {
                 foreach ($disciplinasLicenciaturas as $disciplinaLicenciatura) {
                     $disciplinaLicenciaturaNew = new DisciplinasLicenciatura;
                     $disciplinaLicenciaturaNew->id_crl = $curriculoNew->id;
                     $disciplinaLicenciaturaNew->coddis = $disciplinaLicenciatura['coddis'];
-                    $disciplinaLicenciaturaNew->save();                    
+                    $disciplinaLicenciaturaNew->save();
                     $disciplinasLicenciaturasEquivalentes = DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $disciplinaLicenciatura['id'])->get()->toArray();
-                    # Salvar disciplinas licenciaturas equivalentes, se tiver 
-                    if (!empty($disciplinasLicenciaturasEquivalentes)) {
+                    // Salvar disciplinas licenciaturas equivalentes, se tiver
+                    if (! empty($disciplinasLicenciaturasEquivalentes)) {
                         foreach ($disciplinasLicenciaturasEquivalentes as $disciplinaLicenciaturaEquivalente) {
                             $disciplinaLicenciaturaEquivalenteNew = new DisciplinasLicenciaturasEquivalente;
                             $disciplinaLicenciaturaEquivalenteNew->id_dis_lic = $disciplinaLicenciaturaNew->id;
                             $disciplinaLicenciaturaEquivalenteNew->coddis = $disciplinaLicenciaturaEquivalente['coddis'];
                             $disciplinaLicenciaturaEquivalenteNew->tipeqv = $disciplinaLicenciaturaEquivalente['tipeqv'];
                             $disciplinaLicenciaturaEquivalenteNew->save();
-                        }    
-                    }                    
+                        }
+                    }
                 }
-            } 
-            # mensagem
-            $msg = "Curriculo copiado com sucesso!"; 
-            $tip = "alert-success";   
-        # Se existe, avisa
+            }
+            // mensagem
+            $msg = 'Curriculo copiado com sucesso!';
+            $tip = 'alert-success';
+            // Se existe, avisa
         } else {
             $msg = "Já existe um currículo cadastrado com Curso = {$request->codcur}, 
-                Habilitação = {$request->codhab} e ano de ingresso = " . substr(Carbon::parse($request->dtainicrl), 0, 4) . "!";
-            $tip = "alert-danger";
+                Habilitação = {$request->codhab} e ano de ingresso = ".substr(Carbon::parse($request->dtainicrl), 0, 4).'!';
+            $tip = 'alert-danger';
         }
 
         $request->session()->flash($tip, $msg);
+
         return redirect('/curriculos');
-    }       
+    }
 
     /**
      * Recuperar grade curricular no replicado e inserir no currículo do CCG
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     *
+     * @param  Request  $request
+     * @return Response
      */
     public function gradeCurricularJupiter(Curriculo $curriculo)
     {
         // Seleciona grade curricular atual
         $grade_atual = Graduacao::disciplinasCurriculo($curriculo->codcur, $curriculo->codhab);
-        $disciplinasObrigatorias = array();
-        $disciplinasOptativasEletivas = array();
+        $disciplinasObrigatorias = [];
+        $disciplinasOptativasEletivas = [];
 
         // Percorre todas disciplinas da grade
         // e separa em arrays específicos
@@ -409,7 +411,7 @@ class CurriculoController extends Controller
                 case 'O':
                     array_push($disciplinasObrigatorias, $disciplina['coddis']);
                     break;
-                // Tipo Optativa Eletiva
+                    // Tipo Optativa Eletiva
                 case 'C':
                     array_push($disciplinasOptativasEletivas, $disciplina['coddis']);
                     break;
@@ -422,11 +424,11 @@ class CurriculoController extends Controller
 
         // Disciplinas Equivalentes
         $disciplinasEquivalentes = Graduacao::disciplinasEquivalentesCurriculo($curriculo->codcur, $curriculo->codhab);
-        $equivalencias_temp = array(); // array auxiliar
-        $disciplinasObrigatariosEquivalentesComTipo = array(); //array tratada com os tipos 'OU'/'E'
+        $equivalencias_temp = []; // array auxiliar
+        $disciplinasObrigatariosEquivalentesComTipo = []; // array tratada com os tipos 'OU'/'E'
 
         foreach ($disciplinasEquivalentes as $disc) {
-            $equivalencias_temp[$disc['coddis'] . '_' . $disc['tipobg']][$disc['codeqv']]['coddis_eq'][] = $disc['coddis_eq'];
+            $equivalencias_temp[$disc['coddis'].'_'.$disc['tipobg']][$disc['codeqv']]['coddis_eq'][] = $disc['coddis_eq'];
         }
 
         foreach ($equivalencias_temp as $coddis => $codeqv) {
@@ -446,7 +448,7 @@ class CurriculoController extends Controller
 
         // Método do controller específico para salvar as equivalências a partir do Júpiter
         DisciplinasObrigatoriasEquivalenteController::storeEquivalenteJupiter($disciplinasObrigatariosEquivalentesComTipo, $curriculo);
+
         return redirect()->back()->with('alert-success', 'Disciplina(s) Obrigatória(s) e Eletiva(s) cadastrada(s) com sucesso!');
     }
- 
 }

@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\User;
+use App\Models\User;
 use Tests\TestCase;
 
 class UserTest extends TestCase
@@ -12,9 +12,9 @@ class UserTest extends TestCase
      *
      * @return void
      */
-    public function testCodpesRetornaIdComoInteiro()
+    public function test_codpes_retorna_id_como_inteiro()
     {
-        $user = new User();
+        $user = new User;
         $user->id = '1234567';
 
         $this->assertSame(1234567, $user->codpes);

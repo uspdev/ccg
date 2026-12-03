@@ -1,13 +1,23 @@
 <?php
 
-use Faker\Generator as Faker;
+namespace Database\Factories;
 
-$factory->define(App\Curriculo::class, function (Faker $faker) {
-    return [
-        'codcur'            => $faker->numberBetween($min = 27010, $max = 27700), # 27010 - 27700
-        'codhab'            => $faker->numberBetween($min = 101, $max = 901), # 101 - 901
-        'dtainicrl'         => $faker->date($format = 'Y-m-d', $max = 'now'), 
-        'numcredisoptelt'   => $faker->numberBetween($min = 10, $max = 50), # 10 - 50
-        'numcredisoptliv'   => $faker->numberBetween($min = 1, $max = 20), # 1 - 20
-    ];
-});
+use App\Models\Curriculo;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<Curriculo>
+ */
+class CurriculoFactory extends Factory
+{
+    public function definition(): array
+    {
+        return [
+            'codcur' => fake()->numberBetween(27010, 27700),
+            'codhab' => fake()->numberBetween(101, 901),
+            'dtainicrl' => fake()->date('Y-m-d'),
+            'numcredisoptelt' => fake()->numberBetween(10, 50),
+            'numcredisoptliv' => fake()->numberBetween(1, 20),
+        ];
+    }
+}

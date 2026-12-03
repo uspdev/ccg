@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Auth;
-use Uspdev\Replicado\Pessoa;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class IndexController extends Controller
+class IndexController extends Controller implements HasMiddleware
 {
-    public function __construct() {
-       $this->middleware('auth')->except(['index']);
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('auth', except: ['index']),
+        ];
     }
 
     public function index()
-    {     
+    {
         return view('index');
     }
 }

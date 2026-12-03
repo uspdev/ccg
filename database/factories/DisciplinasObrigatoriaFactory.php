@@ -1,16 +1,22 @@
 <?php
 
-use App\Curriculo;
-use Faker\Generator as Faker;
+namespace Database\Factories;
 
-$factory->define(App\DisciplinasObrigatoria::class, function (Faker $faker) {
-    return [
-        'id_crl' => function () {
-            return Curriculo::orderByRaw("RAND()")
-                ->take(1)
-                ->first()
-                ->id;
-        },
-        'coddis' => $faker->regexify('([C])([A-Z][A-Z])([0][0-9][0-9][0-9])'), # CXX0101 - CXX0999
-    ];
-});
+use App\Models\Curriculo;
+use App\Models\DisciplinasObrigatoria;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<DisciplinasObrigatoria>
+ */
+class DisciplinasObrigatoriaFactory extends Factory
+{
+    public function definition(): array
+    {
+        return [
+            // currículo existente sorteado; cria um se não houver
+            'id_crl' => fn () => Curriculo::inRandomOrder()->value('id') ?? Curriculo::factory(),
+            'coddis' => fake()->unique()->regexify('C[A-Z]{2}0[0-9]{3}'), // CXX0000 - CXX0999
+        ];
+    }
+}

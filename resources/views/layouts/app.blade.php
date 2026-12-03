@@ -9,7 +9,7 @@
       - js             -> anexado à seção javascripts_bottom do tema
 
     A barra de login vem do skin (USP_THEME_SKIN). O skin "eca" lê Auth::user()->codpes,
-    fornecido pelo accessor App\User::getCodpesAttribute().
+    fornecido pelo accessor App\Models\User::getCodpesAttribute().
 --}}
 
 @section('styles')

@@ -228,9 +228,9 @@
 							</div>							
 							<div class="form-group">
 								<label>Observações do Aluno</label>
-								@if (isset(App\AlunosObservacoes::where(['id_crl' => $curriculoAluno->id_crl, 'codpes' => $dadosAcademicos->codpes])->first()->txtobs))	
+								@if (isset(App\Models\AlunosObservacoes::where(['id_crl' => $curriculoAluno->id_crl, 'codpes' => $dadosAcademicos->codpes])->first()->txtobs))	
 									<textarea id="txtobs" name="txtobs" class="form-control" rows="3" 
-										placeholder="Digite aqui">{{ App\AlunosObservacoes::where([
+										placeholder="Digite aqui">{{ App\Models\AlunosObservacoes::where([
 												'id_crl' => $curriculoAluno->id_crl, 
 												'codpes' => $dadosAcademicos->codpes
 											])->first()->txtobs }}</textarea>
