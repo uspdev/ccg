@@ -32,8 +32,16 @@ return [
     |   Veja o gate "secretaria" em App\Providers\AppServiceProvider.
     */
 
-    /* TODO: DOCUMENTAR ESSE AQUI NO REPLICADO */
-    'codUnd' => env('REPLICADO_CODUND'),
+    /*
+    |--------------------------------------------------------------------------
+    | Código da unidade
+    |--------------------------------------------------------------------------
+    |
+    |   O mesmo REPLICADO_CODUNDCLG lido pelo uspdev/replicado (obterCursoAtivo,
+    |   listarAtivos etc.). REPLICADO_CODUND é aceito por compatibilidade com
+    |   instalações antigas.
+    */
+    'codUnd' => env('REPLICADO_CODUNDCLG', env('REPLICADO_CODUND')),
 
     /*
     |--------------------------------------------------------------------------

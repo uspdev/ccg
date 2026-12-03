@@ -40,7 +40,7 @@ class GraduacaoController extends Controller implements HasMiddleware
          * @param  string  $parteNome
          * @return response $alunos
          */
-        $alunos = Graduacao::ativos(config('ccg.codUnd'), $parteNome);
+        $alunos = Graduacao::listarAtivos(null, null, $parteNome);
 
         return response($alunos);
     }
@@ -90,8 +90,8 @@ class GraduacaoController extends Controller implements HasMiddleware
             return redirect('/busca');
         }
         // Verifica se o vínculo do aluno com curso/habilitação está consolidado no replicado
-        // (Graduacao::curso retorna false quando o aluno está em LOCALIZAPESSOA mas não em VINCULOPESSOAUSP)
-        if (Graduacao::curso($aluno, config('ccg.codUnd')) === false) {
+        // (obterCursoAtivo retorna vazio quando o aluno está em LOCALIZAPESSOA mas não em VINCULOPESSOAUSP)
+        if (empty(Graduacao::obterCursoAtivo($aluno))) {
             $msg = "Não foi possível obter o curso/habilitação do nº USP $aluno no replicado. Tente novamente mais tarde.";
             $request->session()->flash('alert-danger', $msg);
 

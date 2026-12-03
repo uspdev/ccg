@@ -15,12 +15,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // TEMPORÁRIO (Laravel 6 / PHP 7.4): o Laravel 6 converte qualquer aviso em exceção,
-        // inclusive E_DEPRECATED. O uspdev/replicado 1.16.0 (última versão compatível com
-        // Laravel 6) chama métodos não estáticos de forma estática em DB::fetch/fetchAll,
-        // o que gera E_DEPRECATED no PHP 7.4 e quebraria todas as consultas.
-        // Remover na etapa 4 da migração para o Laravel 13 (replicado atualizado).
-        error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+        //
     }
 
     /**

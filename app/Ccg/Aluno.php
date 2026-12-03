@@ -58,8 +58,8 @@ class Aluno
         $codpes = ($codpes === null) ? $request->codpes : $codpes;
         // É aluno de graduação ATIVO da unidade?
         if (Graduacao::verifica($codpes, config('ccg.codUnd'))) {
-            // Graduacao::curso retorna false quando o vínculo não está consolidado no replicado
-            $curso = Graduacao::curso($codpes, config('ccg.codUnd')) ?: [];
+            // obterCursoAtivo retorna vazio quando o vínculo não está consolidado no replicado
+            $curso = Graduacao::obterCursoAtivo($codpes);
             $programa = Graduacao::programa($codpes) ?: [];
             $dadosAcademicos = (object) [
                 'codpes' => $curso['codpes'] ?? null,
@@ -636,22 +636,15 @@ class Aluno
          * @return array $alunosCurriculo
          */
         $alunosCurriculo = [];
-        // Busca os alunos da unidade
-        $alunosUnidade = Graduacao::ativos(config('ccg.codUnd'));
-        foreach ($alunosUnidade as $alunoUnidade) {
-            $dadosAluno = Graduacao::curso($alunoUnidade['codpes'], config('ccg.codUnd'));
-            // Ignora alunos cujo vínculo ainda não foi consolidado no replicado (curso retorna false)
-            if ($dadosAluno === false) {
-                continue;
-            }
-            if (($dadosAluno['codcurgrd'] == $curriculo['codcur']) and
-                ($dadosAluno['codhab'] == $curriculo['codhab']) and
-                (substr($dadosAluno['dtainivin'], 0, 4) == substr($curriculo['dtainicrl'], 0, 4))
-            ) {
-                array_push($alunosCurriculo, [
-                    'codpes' => $dadosAluno['codpes'],
-                    'nompes' => $dadosAluno['nompes'],
-                ]);
+        // Alunos ativos da unidade no curso e ano de ingresso do currículo (uma única consulta;
+        // só retorna alunos com vínculo consolidado em VINCULOPESSOAUSP)
+        $alunosCurso = Graduacao::listarAtivos($curriculo['codcur'], substr($curriculo['dtainicrl'], 0, 4));
+        foreach ($alunosCurso as $aluno) {
+            if ($aluno['codhab'] == $curriculo['codhab']) {
+                $alunosCurriculo[] = [
+                    'codpes' => $aluno['codpes'],
+                    'nompes' => $aluno['nompes'],
+                ];
             }
         }
 
