@@ -83,6 +83,7 @@ sudo apt-get install libxrender1
     - Quantidade mínima de caracteres digitados para busca por parte do nome
     - `APP_URL` com a URL pública do sistema (o laravel-usp-theme usa esse valor na tag `<base href>`; se estiver errado, os links do menu quebram)
     - `USP_THEME_SKIN` com o skin do laravel-usp-theme (padrão `uspdev`)
+    - `LARAVEL_TOOLS_FORCAR_HTTPS=true` se o sistema roda atrás de um proxy HTTPS que fala HTTP com a aplicação
 
 As diretivas específicas do sistema `CCG` estão documentadas em `config/ccg.php` e as do tema em `config/laravel-usp-theme.php` (menu, login/logout).
 
@@ -126,6 +127,8 @@ github: [uspdev/laravel-usp-theme](https://github.com/uspdev/laravel-usp-theme)
 github: [uspdev/senhaunica-socialite](https://github.com/uspdev/senhaunica-socialite)
 
 github: [uspdev/wsfoto](https://github.com/uspdev/wsfoto)
+
+github: [uspdev/laravel-tools](https://github.com/uspdev/laravel-tools) (ícone de caixa de ferramentas no menu, só para admins: dados da aplicação, bibliotecas, logs e backup/restore do banco; o backup precisa do `mysqldump` no servidor e grava em `storage/app/laravel-db-snapshots`)
 
 github: [laravel-snappy](https://github.com/barryvdh/laravel-snappy)
 

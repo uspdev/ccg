@@ -25,6 +25,10 @@ $right_menu = [
     [
         'key' => 'senhaunica-socialite',
     ],
+    // laravel-tools (app, bibliotecas, logs e backup do banco), visível para admins
+    [
+        'key' => 'laravel-tools',
+    ],
 ];
 
 return [
