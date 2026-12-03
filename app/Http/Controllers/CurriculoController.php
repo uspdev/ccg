@@ -59,7 +59,27 @@ class CurriculoController extends Controller implements HasMiddleware
             $curriculos = Curriculo::where('dtainicrl', $ano)->get();
         }
 
-        return view('curriculos.index', compact('curriculos', 'ano', 'anos'));
+        // Dados de todas as linhas de uma vez (antes a view consultava o banco e o replicado em cada linha
+        // e o nome de cada disciplina no modal de exclusão, o que estourava o tempo em "Tudo")
+        $ids = $curriculos->pluck('id');
+        // Códigos das disciplinas por currículo: [id_crl => [coddis, ...]]
+        $disciplinas = [
+            'Obrigatórias' => DisciplinasObrigatoria::whereIn('id_crl', $ids)->orderBy('coddis')->get()
+                ->groupBy('id_crl')->map->pluck('coddis'),
+            'Optativas Eletivas' => DisciplinasOptativasEletiva::whereIn('id_crl', $ids)->orderBy('coddis')->get()
+                ->groupBy('id_crl')->map->pluck('coddis'),
+            'Licenciaturas' => DisciplinasLicenciatura::whereIn('id_crl', $ids)->orderBy('coddis')->get()
+                ->groupBy('id_crl')->map->pluck('coddis'),
+        ];
+        // Nomes de curso e habilitação: uma consulta ao replicado por combinação distinta
+        $nomesCursos = [];
+        $nomesHabilitacoes = [];
+        foreach ($curriculos as $curriculo) {
+            $nomesCursos[$curriculo->codcur] ??= Graduacao::nomeCurso($curriculo->codcur);
+            $nomesHabilitacoes[$curriculo->codcur.'-'.$curriculo->codhab] ??= Graduacao::nomeHabilitacao($curriculo->codhab, $curriculo->codcur);
+        }
+
+        return view('curriculos.index', compact('curriculos', 'ano', 'anos', 'disciplinas', 'nomesCursos', 'nomesHabilitacoes'));
     }
 
     /**

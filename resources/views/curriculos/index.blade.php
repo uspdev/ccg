@@ -18,23 +18,23 @@
                         <th colspan="4">
                             <button type="button" class="btn btn-success btn-sm" title="Adicionar Currículo" onclick="location.href='curriculos/create';">
                                 <span class="fas fa-plus"></span>&nbsp;&nbsp;&nbsp;Adicionar Currículo
-                            </button>                             
+                            </button>
                         </th>
-                    </tr>  
+                    </tr>
                     <tr>
                         <th colspan="4">
                             Listando Currículos &nbsp;&nbsp;&nbsp;<span class="badge badge-warning">{{ substr($ano, 0, 4) }}</span>&nbsp;&nbsp;
                             @foreach ($anos as $a)
                                 @if (substr($ano, 0, 4) != substr($a->dtainicrl, 0, 4))
-                                    | <a href="/curriculos?ano={{ substr($a->dtainicrl, 0, 4) }}" 
+                                    | <a href="/curriculos?ano={{ substr($a->dtainicrl, 0, 4) }}"
                                         title="Listar currículos no ano de {{ substr($a->dtainicrl, 0, 4) }}">
                                         {{ substr($a->dtainicrl , 0, 4) }}</a>
                                 @endif
                             @endforeach
                             | <a href="/curriculos?ano=Tudo" title="Lista todos os currículos">
-                                Tudo</a> (pode demorar a carregar a página)
+                                Tudo</a>
                         </th>
-                    </tr>                   
+                    </tr>
                     <tr>
                         <th>Curso</th>
                         <th>Habilitação</th>
@@ -43,67 +43,61 @@
                     </tr>
                 </thead>
                 <tbody>
-                
+
                 @foreach ($curriculos as $curriculo)
+                    @php
+                        $nomeCurso = $nomesCursos[$curriculo->codcur] ?? '';
+                        $nomeHabilitacao = $nomesHabilitacoes[$curriculo->codcur.'-'.$curriculo->codhab] ?? '';
+                        // Disciplinas do currículo por tipo: [tipo => [coddis, ...]]
+                        $disciplinasCurriculo = collect($disciplinas)->map(fn ($porCurriculo) => $porCurriculo->get($curriculo->id, collect()));
+                        $temDisciplinas = $disciplinasCurriculo->contains(fn ($coddis) => $coddis->isNotEmpty());
+                    @endphp
 
                     <tr>
-                        <td>{{ $curriculo->codcur }} - {{ Uspdev\Replicado\Graduacao::nomeCurso($curriculo->codcur) }}</td>
-                        <td>{{ $curriculo->codhab }} - {{ Uspdev\Replicado\Graduacao::nomeHabilitacao($curriculo->codhab, $curriculo->codcur) }}</td>
+                        <td>{{ $curriculo->codcur }} - {{ $nomeCurso }}</td>
+                        <td>{{ $curriculo->codhab }} - {{ $nomeHabilitacao }}</td>
                         <td>{{ Carbon\Carbon::parse($curriculo->dtainicrl)->format('Y') }}</td>
                         <td>
                             {{-- Se não existe disciplina cadastrada, pode apagar --}}
-                            @if (
-                                (App\Models\DisciplinasObrigatoria::where('id_crl', $curriculo->id)->get()->count() == 0) and 
-                                (App\Models\DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->get()->count() == 0) and  
-                                (App\Models\DisciplinasLicenciatura::where('id_crl', $curriculo->id)->get()->count() == 0)                                 
-                            ) 
+                            @unless ($temDisciplinas)
                                 <form role="form" method="POST" action="/curriculos/{{ $curriculo->id }}">
                                 {{ csrf_field() }}
-                                {{ method_field('delete') }}                            
-                            @endif                                
-                                <button type="button" class="btn btn-info btn-sm" 
+                                {{ method_field('delete') }}
+                            @endunless
+                                <button type="button" class="btn btn-info btn-sm"
                                     onclick='location.href="curriculos/{{ $curriculo->id }}";' title="Ver Currículo">
                                     <span class="fas fa-eye"></span>
                                 </button>
-                                <button type="button" class="btn btn-warning btn-sm" 
+                                <button type="button" class="btn btn-warning btn-sm"
                                     onclick='window.open("curriculos/{{ $curriculo->id }}/print");' title="Versão de impressão do Currículo">
                                     <span class="fas fa-print"></span>
-                                </button>                                
-                                <button type="button" class="btn btn-primary btn-sm" 
+                                </button>
+                                <button type="button" class="btn btn-primary btn-sm"
                                     onclick='location.href="curriculos/{{ $curriculo->id }}/edit";' title="Editar Currículo">
                                     <span class="fas fa-pencil-alt"></span>
-                                </button>     
-                                <button type="button" class="btn btn-primary btn-sm" 
+                                </button>
+                                <button type="button" class="btn btn-primary btn-sm"
                                     onclick='location.href="curriculos/{{ $curriculo->id }}/copy";' title="Copiar Currículo">
                                     <span class="fas fa-copy"></span>
-                                </button>                                                        
+                                </button>
                                 <button type="button" class="btn btn-success btn-sm" title="Analisar Currículo">
                                     <span class="fas fa-check"></span>
                                 </button>
-                            {{-- Se não existe disciplina cadastrada, pode apagar --}}
-                            @if (
-                                (App\Models\DisciplinasObrigatoria::where('id_crl', $curriculo->id)->get()->count() == 0) and 
-                                (App\Models\DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->get()->count() == 0) and  
-                                (App\Models\DisciplinasLicenciatura::where('id_crl', $curriculo->id)->get()->count() == 0)                                 
-                            )                             
-                                <button type="button" class="btn btn-info btn-sm" 
+                                <button type="button" class="btn btn-info btn-sm"
                                     onclick='location.href="curriculos/{{ $curriculo->id }}/alunos";' title="Listar Alunos">
                                     <span class="fas fa-user"></span>
-                                </button>                                
+                                </button>
+                            @unless ($temDisciplinas)
                                 <button type="submit" class="btn btn-danger btn-sm" title="Apagar Currículo">
                                     <span class="fas fa-trash"></span>
                                 </button>
-                                </form>                                 
+                                </form>
                             {{-- Se não, exibe modal avisando --}}
                             @else
-                                <button type="button" class="btn btn-info btn-sm" 
-                                    onclick='location.href="curriculos/{{ $curriculo->id }}/alunos";' title="Listar Alunos">
-                                    <span class="fas fa-user"></span>
-                                </button>                             
-                                <button type="button" class="btn btn-danger btn-sm" title="Apagar Currículo" 
+                                <button type="button" class="btn btn-danger btn-sm" title="Apagar Currículo"
                                     data-toggle="modal" data-target="#diciplinas{{ $curriculo->id }}">
                                     <span class="fas fa-trash"></span>
-                                </button> 
+                                </button>
                                 {{-- Modais com as disciplinas do currículo --}}
                                 <div class="modal fade" id="diciplinas{{ $curriculo->id }}">
                                     <div class="modal-dialog">
@@ -114,33 +108,23 @@
                                             </div>
                                             <div class="modal-body">
                                                 <p>
-                                                    Curso: {{ $curriculo->codcur }} - {{ Uspdev\Replicado\Graduacao::nomeCurso($curriculo->codcur) }}<br />
-                                                    Habilitação: {{ $curriculo->codhab }} - {{ Uspdev\Replicado\Graduacao::nomeHabilitacao($curriculo->codhab, $curriculo->codcur) }}<br />
+                                                    Curso: {{ $curriculo->codcur }} - {{ $nomeCurso }}<br />
+                                                    Habilitação: {{ $curriculo->codhab }} - {{ $nomeHabilitacao }}<br />
                                                     Ingresso: {{ Carbon\Carbon::parse($curriculo->dtainicrl)->format('Y') }}
                                                 </p>
-                                                <p><strong>As Diciplinas abaixo serão automaticamente removidas junto com o Currículo</strong></p>
-                                                <p><strong>Obrigatórias</strong>
-                                                @foreach (App\Models\DisciplinasObrigatoria::where('id_crl', $curriculo->id)->get() as $obrigatoria)
-                                                    <br />{{ $obrigatoria['coddis'] }} - 
-                                                        {{ Uspdev\Replicado\Graduacao::nomeDisciplina($obrigatoria['coddis']) }}
+                                                <p><strong>As Diciplinas abaixo serão automaticamente removidas junto com o Currículo</strong>
+                                                    (os nomes estão em <a href="curriculos/{{ $curriculo->id }}">Ver Currículo</a>)</p>
+                                                @foreach ($disciplinasCurriculo as $tipo => $coddis)
+                                                    <p><strong>{{ $tipo }}</strong> ({{ $coddis->count() }})
+                                                        @if ($coddis->isNotEmpty())
+                                                            <br />{{ $coddis->implode(', ') }}
+                                                        @endif
+                                                    </p>
                                                 @endforeach
-                                                </p>
-                                                <p><strong>Optativas Eletivas</strong>
-                                                @foreach (App\Models\DisciplinasOptativasEletiva::where('id_crl', $curriculo->id)->get() as $optativasEletiva)
-                                                    <br />{{ $optativasEletiva['coddis'] }} - 
-                                                        {{ Uspdev\Replicado\Graduacao::nomeDisciplina($optativasEletiva['coddis']) }}
-                                                @endforeach
-                                                </p>
-                                                <p><strong>Licenciaturas</strong>
-                                                @foreach (App\Models\DisciplinasLicenciatura::where('id_crl', $curriculo->id)->get() as $licenciatura)
-                                                    <br />{{ $licenciatura['coddis'] }} - 
-                                                        {{ Uspdev\Replicado\Graduacao::nomeDisciplina($licenciatura['coddis']) }}
-                                                @endforeach
-                                                </p>                                                                                                  
                                             </div>
                                             <form role="form" method="POST" action="curriculos/{{ $curriculo->id }}">
                                                 {{ csrf_field() }}
-                                                {{ method_field('delete') }} 
+                                                {{ method_field('delete') }}
                                             <div class="modal-footer">
                                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
                                                 <button type="submit" class="btn btn-danger">Apagar</button>
@@ -149,15 +133,15 @@
                                         </div>
                                     </div>
                                 </div>
-                            @endif
+                            @endunless
                         </td>
                     </tr>
-                
+
                 @endforeach
-                
+
                 </tbody>
             </table>
-        </div>  
+        </div>
     </div>
 
 @stop
