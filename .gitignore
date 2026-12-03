@@ -13,8 +13,12 @@ yarn-error.log
 *~
 *.swp
 public/vendor/laravel-usp-theme
-composer.lock
 /teste
 .vsls.json
 .vscode
 
+/.phpunit.cache
+.phpunit.result.cache
+
+/.claude
+/.ddev
