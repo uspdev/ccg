@@ -21,4 +21,5 @@ public/vendor/laravel-usp-theme
 .phpunit.result.cache
 
 /.claude
+CLAUDE.md
 /.ddev
