@@ -105,6 +105,7 @@ php artisan migrate
 - Atualizar o PHP do servidor para 8.3 ou superior
 - No `.env`, copiar os nºs USP de `CODPES_ADMINS` (não é mais usado) para `SENHAUNICA_GERENTES`; conferir `REPLICADO_CODUNDCLG`
 - Rodar `composer install` e `php artisan migrate`: as migrations criam `users.codpes` (preenchido a partir do `id`, onde o sistema gravava o nº USP) e as tabelas de permissões
+- Rodar `php artisan optimize:clear` para descartar config, rotas e views em cache da versão antiga
 
 - Os assets do laravel-usp-theme são publicados automaticamente em `public/vendor/laravel-usp-theme` a cada `composer install`/`composer dump-autoload`. Para publicar manualmente:
 
@@ -112,7 +113,7 @@ php artisan migrate
 php artisan vendor:publish --provider="Uspdev\UspTheme\ServiceProvider" --tag=assets --force
 ```
 
-- Adicione permissão de escrita na pasta storage
+- Adicione permissão de escrita nas pastas `storage` e `bootstrap/cache`
 
 Caso falte alguma dependência, siga as instruções do `composer`.
 
