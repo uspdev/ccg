@@ -39,6 +39,7 @@ Route::middleware(['auth', 'can:secretaria'])->group(function () {
     Route::resource('/curriculos', CurriculoController::class);
     Route::get('/curriculos/{curriculo}', [CurriculoController::class, 'show']);
     Route::get('/curriculos/{curriculo}/alunos', [CurriculoController::class, 'alunos']);
+    Route::get('/curriculos/{curriculo}/alunos/pdf', [CurriculoController::class, 'alunosPdf'])->name('curriculos.alunos.pdf');
     Route::get('/curriculos/{curriculo}/print', [CurriculoController::class, 'print']);
     Route::get('/curriculos/{curriculo}/copy', [CurriculoController::class, 'copy']);
     Route::post('/curriculos/{curriculo}/copy', [CurriculoController::class, 'storeCopy']);

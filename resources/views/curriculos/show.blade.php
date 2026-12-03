@@ -108,7 +108,15 @@
                             <th>Ano de ingresso</td>
                             <td>{{ Carbon\Carbon::parse($curriculo['dtainicrl'])->format('Y') }}</td>
                         </tr> 
-                    </table> 	
+                    </table>
+                    @if (! empty($alunosCurriculo))
+                        <div class="mb-3">
+                            <a href="{{ route('curriculos.alunos.pdf', $curriculo['id']) }}" class="btn btn-primary"
+                                title="Gera um PDF com a tabela-resumo e a análise de cada aluno; pode demorar alguns minutos">
+                                <span class="fas fa-file-pdf"></span>&nbsp;PDF com a situação de todos os alunos
+                            </a>
+                        </div>
+                    @endif
                     <br />
                     <table class="table table-bordered table-striped table-hover ccg-datatable" style="width: 100%;">
                         <thead>                  

@@ -100,18 +100,104 @@ class Aluno
             $curriculoAluno = [];
         } else {
             // Dados do Currículo do Aluno
-            $curriculoAluno = (object) [
-                'id_crl' => $curriculo[0]->id,
-                'numcredisoptelt' => $curriculo[0]->numcredisoptelt,
-                'numcredisoptliv' => $curriculo[0]->numcredisoptliv,
-                'dtainicrl' => substr($curriculo[0]->dtainicrl, 0, 4),
-                'txtobs' => $curriculo[0]->txtobs,
-                'numtotcredisoptelt' => $curriculo[0]->numtotcredisoptelt,
-                'numtotcredisoptliv' => $curriculo[0]->numtotcredisoptliv,
-            ];
+            $curriculoAluno = self::dadosCurriculo($curriculo[0]);
         }
 
         return $curriculoAluno;
+    }
+
+    /**
+     * Analisa a situação do aluno no currículo: disciplinas concluídas e que faltam,
+     * créditos em optativas, equivalentes das que faltam e dispensas.
+     *
+     * Usado pela tela de créditos, pelo PDF do aluno e pelo PDF de todos os alunos do currículo.
+     *
+     * @param  int  $aluno  nº USP
+     * @param  object  $curriculoAluno  formato de getCurriculo()
+     */
+    public static function analisarCurriculo($aluno, $curriculoAluno): array
+    {
+        $id_crl = $curriculoAluno->id_crl;
+
+        // Disciplinas do currículo
+        $disciplinasObrigatorias = self::getDisciplinasObrigatorias($id_crl);
+        $disciplinasOptativasEletivas = self::getDisciplinasOptativasEletivas($id_crl);
+        $disciplinasLicenciaturas = self::getDisciplinasLicenciaturas($id_crl);
+        // Disciplinas concluídas do aluno
+        $disciplinasConcluidas = self::getDisciplinasConcluidas($aluno);
+        // Obrigatórias concluídas (inclusive por equivalência) e que faltam
+        $disciplinasObrigatoriasConcluidas = self::getDisciplinasObrigatoriasConcluidas($aluno, $id_crl);
+        $disciplinasObrigatoriasFaltam = array_diff($disciplinasObrigatorias, $disciplinasObrigatoriasConcluidas);
+        // Optativas eletivas concluídas e que faltam/disponíveis
+        $disciplinasOptativasEletivasConcluidas = self::getDisciplinasOptativasEletivasConcluidas($aluno, $id_crl);
+        $disciplinasOptativasEletivasFaltam = array_diff($disciplinasOptativasEletivas, $disciplinasOptativasEletivasConcluidas);
+        // Créditos (aula e aula + trabalho) nas optativas eletivas concluídas
+        $numcredisoptelt = self::getTotalCreditosDisciplinasOptativasEletivasConcluidas($aluno, $id_crl);
+        $numtotcredisoptelt = self::getTotalCreditosAulasTrabalhosDisciplinasOptativasEletivasConcluidas($aluno, $id_crl);
+        // Licenciaturas concluídas (inclusive por equivalência) e que faltam
+        $disciplinasLicenciaturasConcluidas = self::getDisciplinasLicenciaturasConcluidas($aluno, $id_crl);
+        $disciplinasLicenciaturasFaltam = array_diff($disciplinasLicenciaturas, $disciplinasLicenciaturasConcluidas);
+        // Disciplinas exigidas no currículo
+        $disciplinasCurriculo = array_merge($disciplinasObrigatorias, $disciplinasOptativasEletivasConcluidas, $disciplinasLicenciaturas);
+        // Optativas livres concluídas (só se o currículo exige créditos em livres)
+        if (($curriculoAluno->numcredisoptliv + $curriculoAluno->numtotcredisoptliv) == 0) {
+            $disciplinasOptativasLivresConcluidas = [];
+        } else {
+            $disciplinasOptativasLivresConcluidas = array_diff($disciplinasConcluidas, $disciplinasCurriculo);
+        }
+        // Créditos (aula e aula + trabalho) nas optativas livres concluídas
+        $numcredisoptliv = self::getTotalCreditosDisciplinasOptativasLivresConcluidas($aluno, $id_crl, $disciplinasOptativasLivresConcluidas);
+        $numtotcredisoptliv = self::getTotalCreditosAulasTrabalhosDisciplinasOptativasLivresConcluidas($aluno, $id_crl, $disciplinasOptativasLivresConcluidas);
+        // As views usam as disciplinas concluídas como vêm do replicado
+        $disciplinasConcluidas = Graduacao::disciplinasConcluidas($aluno, config('ccg.codUnd'));
+
+        // Equivalentes das obrigatórias e licenciaturas que faltam: [coddis => [[coddis_eqv, tipeqv], ...]]
+        $disciplinasObrigatoriasEquivalentesFaltam = [];
+        foreach ($disciplinasObrigatoriasFaltam as $coddis) {
+            $id_dis_obr = DisciplinasObrigatoria::where(['id_crl' => $id_crl, 'coddis' => $coddis])->value('id');
+            $equivalentes = DisciplinasObrigatoriasEquivalente::where('id_dis_obr', $id_dis_obr)->orderBy('coddis', 'asc')->get();
+            foreach ($equivalentes as $equivalente) {
+                $disciplinasObrigatoriasEquivalentesFaltam[$coddis][] = [$equivalente['coddis'], $equivalente['tipeqv']];
+            }
+        }
+        $disciplinasLicenciaturasEquivalentesFaltam = [];
+        foreach ($disciplinasLicenciaturasFaltam as $coddis) {
+            $id_dis_lic = DisciplinasLicenciatura::where(['id_crl' => $id_crl, 'coddis' => $coddis])->value('id');
+            $equivalentes = DisciplinasLicenciaturasEquivalente::where('id_dis_lic', $id_dis_lic)->orderBy('coddis', 'asc')->get();
+            foreach ($equivalentes as $equivalente) {
+                $disciplinasLicenciaturasEquivalentesFaltam[$coddis][] = [$equivalente['coddis'], $equivalente['tipeqv']];
+            }
+        }
+
+        // Dispensas
+        $dispensas = AlunosDispensas::where(['id_crl' => $id_crl, 'codpes' => $aluno])->get()->toArray();
+        if (! empty($dispensas)) {
+            $dispensas = explode(',', $dispensas[0]['coddis']);
+        }
+
+        return compact(
+            'disciplinasConcluidas', 'disciplinasObrigatoriasConcluidas', 'disciplinasObrigatoriasFaltam',
+            'disciplinasOptativasEletivasConcluidas', 'disciplinasOptativasEletivasFaltam', 'disciplinasOptativasLivresConcluidas',
+            'numcredisoptelt', 'numtotcredisoptelt', 'numcredisoptliv', 'numtotcredisoptliv',
+            'disciplinasLicenciaturasConcluidas', 'disciplinasLicenciaturasFaltam',
+            'disciplinasObrigatoriasEquivalentesFaltam', 'disciplinasLicenciaturasEquivalentesFaltam', 'dispensas'
+        );
+    }
+
+    /**
+     * Dados do currículo no formato de getCurriculo(), a partir do model.
+     */
+    public static function dadosCurriculo(Curriculo $curriculo): object
+    {
+        return (object) [
+            'id_crl' => $curriculo->id,
+            'numcredisoptelt' => $curriculo->numcredisoptelt,
+            'numcredisoptliv' => $curriculo->numcredisoptliv,
+            'dtainicrl' => substr($curriculo->dtainicrl, 0, 4),
+            'txtobs' => $curriculo->txtobs,
+            'numtotcredisoptelt' => $curriculo->numtotcredisoptelt,
+            'numtotcredisoptliv' => $curriculo->numtotcredisoptliv,
+        ];
     }
 
     public static function getDisciplinasObrigatorias($id_crl)
@@ -580,8 +666,9 @@ class Aluno
             }
         }
         // Créditos atribuídos em disciplinas livres cursadas no exterior
+        // (só considera retorno em array: o modo fake do replicado não tem dados para este método)
         $disciplinasConcluidasAE = Graduacao::creditosDisciplinasConcluidasAproveitamentoEstudosExterior($aluno, config('ccg.codUnd'));
-        foreach ($disciplinasConcluidasAE as $disciplinaConcluida) {
+        foreach (is_array($disciplinasConcluidasAE) ? $disciplinasConcluidasAE : [] as $disciplinaConcluida) {
             $numcredisoptliv += $disciplinaConcluida['creaulatb'];
         }
 
@@ -619,8 +706,9 @@ class Aluno
             }
         }
         // Créditos atribuídos em disciplinas livres cursadas no exterior
+        // (só considera retorno em array: o modo fake do replicado não tem dados para este método)
         $disciplinasConcluidasAE = Graduacao::creditosDisciplinasConcluidasAproveitamentoEstudosExterior($aluno, config('ccg.codUnd'));
-        foreach ($disciplinasConcluidasAE as $disciplinaConcluida) {
+        foreach (is_array($disciplinasConcluidasAE) ? $disciplinasConcluidasAE : [] as $disciplinaConcluida) {
             $numtotcredisoptliv += $disciplinaConcluida['creaulatb'];
         }
 
