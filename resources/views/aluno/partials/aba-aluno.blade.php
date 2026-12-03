@@ -16,6 +16,28 @@
   			<h3 class="card-title">{{ $dadosAcademicos->codpes }} - {{ $dadosAcademicos->nompes }}</h3>
 		</div>
 		<div class="card-body table-responsive p-0">
+			@if (count($dadosAcademicos->habilitacoes ?? []) > 1)
+				{{-- Dupla titulação: escolha da habilitação a analisar --}}
+				<div class="alert alert-info m-2">
+					<strong>Dupla titulação:</strong> o aluno tem {{ count($dadosAcademicos->habilitacoes) }} habilitações ativas. Analisando:
+					<div class="btn-group btn-group-sm ml-2" role="group">
+						@foreach ($dadosAcademicos->habilitacoes as $habilitacao)
+							@php
+								$selecionada = $habilitacao['codcur'] == $dadosAcademicos->codcur && $habilitacao['codhab'] == $dadosAcademicos->codhab;
+								$base = ($gate ?? null) == 'alunos' ? url('creditos') : url('creditos/'.$dadosAcademicos->codpes);
+							@endphp
+							<a href="{{ $base }}?codcur={{ $habilitacao['codcur'] }}&codhab={{ $habilitacao['codhab'] }}"
+								class="btn {{ $selecionada ? 'btn-primary' : 'btn-outline-primary' }}"
+								title="{{ $habilitacao['curriculo'] ? 'Currículo cadastrado' : 'Sem currículo cadastrado no CCG para esta habilitação e ano de ingresso' }}">
+								{{ $habilitacao['codhab'] }} - {{ $habilitacao['nomhab'] }}
+								@unless ($habilitacao['curriculo'])
+									<span class="fas fa-exclamation-triangle"></span>
+								@endunless
+							</a>
+						@endforeach
+					</div>
+				</div>
+			@endif
   			<table class="table table-hover" style="width: 50%;">
     			<tr>
       				<th>Curso</th>

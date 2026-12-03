@@ -132,7 +132,7 @@
                                 <td>{{ $aluno['nompes'] }}</td>
                                 <td>
                                     <button type="button" class="btn btn-success btn-sm" title="Analisar Currículo"
-                                        onclick="location.href='/creditos/{{ $aluno['codpes'] }}';">
+                                        onclick="location.href='/creditos/{{ $aluno['codpes'] }}?codcur={{ $curriculo['codcur'] }}&codhab={{ $curriculo['codhab'] }}';">
                                         <span class="fas fa-check"></span>
                                     </button>                                
                                 </td>

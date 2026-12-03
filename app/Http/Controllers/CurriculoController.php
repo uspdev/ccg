@@ -271,7 +271,8 @@ class CurriculoController extends Controller implements HasMiddleware
 
         $alunos = [];
         foreach (Aluno::getAlunosCurriculo($curriculo) as $aluno) {
-            $dadosAcademicos = Aluno::getDadosAcademicos($request, $aluno['codpes']);
+            // Dupla titulação: analisa a habilitação deste currículo
+            $dadosAcademicos = Aluno::getDadosAcademicos($request, $aluno['codpes'], $curriculo->codcur, $curriculo->codhab);
             if (! $dadosAcademicos instanceof \stdClass) {
                 // Deixou de ser aluno ativo entre a listagem e a análise
                 continue;
