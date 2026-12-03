@@ -9,6 +9,7 @@ use App\Models\DisciplinasLicenciaturasEquivalente;
 use App\Models\DisciplinasObrigatoria;
 use App\Models\DisciplinasObrigatoriasEquivalente;
 use App\Models\DisciplinasOptativasEletiva;
+use Barryvdh\Snappy\Facades\SnappyPdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -235,6 +236,47 @@ class CurriculoController extends Controller implements HasMiddleware
             'disciplinasLicenciaturas',
             'alunosCurriculo'
         ));
+    }
+
+    /**
+     * PDF com a situação de todos os alunos do currículo: tabela-resumo seguida
+     * da análise individual de cada aluno (a mesma do PDF do aluno).
+     */
+    public function alunosPdf(Request $request, Curriculo $curriculo)
+    {
+        // Consulta o replicado várias vezes por aluno: currículos com muitos alunos demoram
+        set_time_limit(600);
+
+        $curriculoAluno = Aluno::dadosCurriculo($curriculo);
+
+        $alunos = [];
+        foreach (Aluno::getAlunosCurriculo($curriculo) as $aluno) {
+            $dadosAcademicos = Aluno::getDadosAcademicos($request, $aluno['codpes']);
+            if (! $dadosAcademicos instanceof \stdClass) {
+                // Deixou de ser aluno ativo entre a listagem e a análise
+                continue;
+            }
+            $analise = Aluno::analisarCurriculo($aluno['codpes'], $curriculoAluno);
+
+            // Créditos a concluir (nunca negativos), na ordem da tabela do PDF
+            $creditosFaltam = [
+                'numcredisoptelt' => max(0, $curriculoAluno->numcredisoptelt - $analise['numcredisoptelt']),
+                'numtotcredisoptelt' => max(0, $curriculoAluno->numtotcredisoptelt - $analise['numtotcredisoptelt']),
+                'numcredisoptliv' => max(0, $curriculoAluno->numcredisoptliv - $analise['numcredisoptliv']),
+                'numtotcredisoptliv' => max(0, $curriculoAluno->numtotcredisoptliv - $analise['numtotcredisoptliv']),
+            ];
+            $concluiu = empty($analise['disciplinasObrigatoriasFaltam'])
+                && empty($analise['disciplinasLicenciaturasFaltam'])
+                && array_sum($creditosFaltam) == 0;
+
+            $alunos[] = array_merge($analise, compact('dadosAcademicos', 'creditosFaltam', 'concluiu'));
+        }
+
+        $pdf = SnappyPdf::loadView('curriculos.alunos-pdf', compact('curriculo', 'curriculoAluno', 'alunos'));
+
+        $ano = substr($curriculo->dtainicrl, 0, 4);
+
+        return $pdf->download("ccg-curriculo-{$curriculo->codcur}-{$curriculo->codhab}-{$ano}.pdf");
     }
 
     /**
